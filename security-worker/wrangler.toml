@@ -1,0 +1,10 @@
+name = "keysort-security-relay"
+main = "worker.js"
+compatibility_date = "2025-01-01"
+
+# Create KV namespace with:
+#   npx wrangler kv namespace create KEYSORT_KV
+# Then paste the returned id below:
+[[kv_namespaces]]
+binding = "KEYSORT_KV"
+id = "46f1d61d385e412db49c2c168793fc98"

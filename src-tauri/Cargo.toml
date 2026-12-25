@@ -1,0 +1,23 @@
+[package]
+name = "keysort"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "KeySort — Ultra-fast offline keyboard image & video sorter"
+
+[lib]
+name = "keysort_app_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+keysort-core = { path = "../crates/keysort-core" }
+tauri = { version = "2", features = ["protocol-asset"] }
+tauri-plugin-dialog = "2"
+serde.workspace = true
+serde_json.workspace = true
+trash = "5"
+chrono.workspace = true
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls", "blocking"] }
