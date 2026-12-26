@@ -6,6 +6,9 @@ on:
       - "v*"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-tauri:
     strategy:
@@ -38,9 +41,20 @@ jobs:
       - name: Run core Rust tests
         run: cargo test -p keysort-core
 
-      - name: Build Tauri app
+      - name: Build Tauri app & publish draft release
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
+          tagName: v__VERSION__
+          releaseName: "KeySort v__VERSION__"
+          releaseBody: "KeySort v__VERSION__ desktop installers for Windows (.exe / .msi) and Linux (.deb)."
+          releaseDraft: true
+          prerelease: false
           args: ${{ matrix.args }}
+
+      - name: Upload built installers as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: keysort-${{ matrix.platform }}
+          path: target/release/bundle/**/*
