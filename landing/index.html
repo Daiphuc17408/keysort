@@ -503,15 +503,22 @@
             <div class="card">
               <div class="ico-box">⊞</div>
               <h3>Windows (10 / 11 — 64-bit)</h3>
-              <p style="margin-bottom:14px;" data-i18n-html="dlWinDesc">Bản cài <code>.exe</code> / <code>.msi</code> siêu nhẹ, chạy hoàn toàn offline.</p>
-              <a class="btn btn-primary btn-sm" href="#" data-i18n="dlWinBtn">Sắp mở link tải Windows</a>
+              <p style="margin-bottom:14px;" data-i18n-html="dlWinDesc">Bản cài <code>KeySort_1.2.5_x64-setup.exe</code> / <code>.msi</code> (~3.6 MB), chạy hoàn toàn offline.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <a class="btn btn-primary btn-sm" id="dlWinExe" href="https://github.com/Daiphuc17408/keysort/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe" target="_blank" rel="noopener noreferrer" data-i18n="dlWinBtn">Tải bản .exe (Khuyên dùng)</a>
+                <a class="btn btn-secondary btn-sm" id="dlWinMsi" href="https://github.com/Daiphuc17408/keysort/releases/tag/v1.2.5" target="_blank" rel="noopener noreferrer" data-i18n="dlWinMsiBtn">Tải bản .msi</a>
+              </div>
             </div>
             <div class="card">
               <div class="ico-box">🐧</div>
               <h3 data-i18n="dlLinTitle">Linux (Ubuntu / Debian .deb)</h3>
               <p style="margin-bottom:14px;" data-i18n-html="dlLinDesc">Gói <code>KeySort_1.2.5_amd64.deb</code> (~3.7 MB), đã tối ưu &amp; hardening.</p>
-              <a class="btn btn-secondary btn-sm" href="#" data-i18n="dlLinBtn">Sắp mở link tải Linux</a>
+              <a class="btn btn-secondary btn-sm" id="dlLinDeb" href="https://github.com/Daiphuc17408/keysort/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb" target="_blank" rel="noopener noreferrer" data-i18n="dlLinBtn">Tải bản .deb</a>
             </div>
+          </div>
+          <div class="card" style="margin-top:16px;padding:16px 18px;border-color:rgba(245,158,11,0.32);background:rgba(245,158,11,0.06);">
+            <div style="font-weight:700;font-size:13.5px;margin-bottom:6px;color:var(--amber);" data-i18n="dlNoteTitle">ⓘ Lưu ý khi tải trên Windows (SmartScreen)</div>
+            <p style="font-size:13px;line-height:1.55;margin:0;" data-i18n-html="dlNoteBody">Do KeySort là ứng dụng độc lập chưa mua chứng chỉ ký số thương mại, trình duyệt Edge hoặc Windows có thể hiện cảnh báo tệp mới chưa phổ biến:<br />• <strong>Microsoft Edge:</strong> bấm mũi tên xuống <code>v</code> cạnh nút <strong>Delete</strong> → chọn <strong>Keep anyway</strong>.<br />• <strong>Windows Defender SmartScreen:</strong> bấm <strong>More info</strong> → chọn <strong>Run anyway</strong>.</p>
           </div>
         </section>
 
@@ -716,6 +723,17 @@
 
       document.getElementById("countrySearch").addEventListener("input", (e) => renderCountries(e.target.value));
 
+      // Central download URL config (update once public release / R2 links are live)
+      const DOWNLOAD_URLS = {
+        winExe: "https://github.com/Daiphuc17408/keysort/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe",
+        winMsi: "https://github.com/Daiphuc17408/keysort/releases/tag/v1.2.5",
+        linuxDeb: "https://github.com/Daiphuc17408/keysort/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb",
+      };
+      const setHref = (id, url) => { const el = document.getElementById(id); if (el && url) el.href = url; };
+      setHref("dlWinExe", DOWNLOAD_URLS.winExe);
+      setHref("dlWinMsi", DOWNLOAD_URLS.winMsi);
+      setHref("dlLinDeb", DOWNLOAD_URLS.linuxDeb);
+
       // Simple VI/EN toggle for main UI chrome
       const I18N = {
         vi: {
@@ -732,11 +750,14 @@
           f3t: "Dọn ảnh trùng 1 click", f3d: "Băm nội dung 3 bước tìm chính xác file dư thừa, giữ bản cũ nhất và đưa bản sao vào Thùng rác.",
           f4t: "Auto-Sort & Batch Rename", f4d: "Chia thư mục theo Năm/Tháng (YYYY/MM), Ảnh/Video hoặc đổi tên theo Prefix kèm Hoàn tác hàng loạt.",
           dlSub: "Dùng thử miễn phí đầy đủ tính năng trong <strong>7 ngày</strong> (mở đủ cả 9 phím 1–9, Auto-Sort, Batch Rename, Dọn trùng). Không cần tạo tài khoản.",
-          dlWinDesc: "Bản cài <code>.exe</code> / <code>.msi</code> siêu nhẹ, chạy hoàn toàn offline.",
-          dlWinBtn: "Sắp mở link tải Windows",
+          dlWinDesc: "Bản cài <code>KeySort_1.2.5_x64-setup.exe</code> / <code>.msi</code> (~3.6 MB), chạy hoàn toàn offline.",
+          dlWinBtn: "Tải bản .exe (Khuyên dùng)",
+          dlWinMsiBtn: "Tải bản .msi",
           dlLinTitle: "Linux (Ubuntu / Debian .deb)",
           dlLinDesc: "Gói <code>KeySort_1.2.5_amd64.deb</code> (~3.7 MB), đã tối ưu &amp; hardening.",
-          dlLinBtn: "Sắp mở link tải Linux",
+          dlLinBtn: "Tải bản .deb",
+          dlNoteTitle: "ⓘ Lưu ý khi tải trên Windows (SmartScreen)",
+          dlNoteBody: "Do KeySort là ứng dụng độc lập chưa mua chứng chỉ ký số thương mại, trình duyệt Edge hoặc Windows có thể hiện cảnh báo tệp mới chưa phổ biến:<br />• <strong>Microsoft Edge:</strong> bấm mũi tên xuống <code>v</code> cạnh nút <strong>Delete</strong> → chọn <strong>Keep anyway</strong>.<br />• <strong>Windows Defender SmartScreen:</strong> bấm <strong>More info</strong> → chọn <strong>Run anyway</strong>.",
           cTitle: "Chọn quốc gia của bạn",
           cSub: "Chọn đúng quốc gia để chuyển sang phương thức thanh toán bản quyền trọn đời phù hợp (kích hoạt tối đa 3 thiết bị).",
           cSearch: "Tìm nhanh quốc gia… (ví dụ: Viet Nam, Japan, United States)",
@@ -771,11 +792,14 @@
           f3t: "1-Click Duplicate Cleanup", f3d: "3-stage content hashing finds exact duplicates, keeps the oldest original, and moves copies to Trash.",
           f4t: "Auto-Sort & Batch Rename", f4d: "Organize into Year/Month (YYYY/MM) or Media Type folders, or batch rename with Prefix and full Undo.",
           dlSub: "Try every feature free for <strong>7 days</strong> (all 9 keys, Auto-Sort, Batch Rename, Duplicate Cleanup). No account required.",
-          dlWinDesc: "Lightweight <code>.exe</code> / <code>.msi</code> installer, runs 100% offline.",
-          dlWinBtn: "Windows Download Coming Soon",
+          dlWinDesc: "Lightweight <code>KeySort_1.2.5_x64-setup.exe</code> / <code>.msi</code> (~3.6 MB), runs 100% offline.",
+          dlWinBtn: "Download .exe (Recommended)",
+          dlWinMsiBtn: "Download .msi",
           dlLinTitle: "Linux (Ubuntu / Debian .deb)",
           dlLinDesc: "Hardened <code>KeySort_1.2.5_amd64.deb</code> package (~3.7 MB).",
-          dlLinBtn: "Linux Download Coming Soon",
+          dlLinBtn: "Download .deb",
+          dlNoteTitle: "ⓘ Windows SmartScreen note",
+          dlNoteBody: "Because KeySort is an indie app without a commercial code-signing certificate yet, Edge or Windows may show a standard unrecognized-app warning:<br />• <strong>Microsoft Edge:</strong> click the down arrow <code>v</code> next to <strong>Delete</strong> → choose <strong>Keep anyway</strong>.<br />• <strong>Windows Defender SmartScreen:</strong> click <strong>More info</strong> → choose <strong>Run anyway</strong>.",
           cTitle: "Select your country",
           cSub: "Choose your country to open the matching lifetime license checkout (activates on up to 3 devices).",
           cSearch: "Search countries… (e.g. United States, Japan, Viet Nam)",
