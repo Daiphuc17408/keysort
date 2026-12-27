@@ -505,15 +505,15 @@
               <h3>Windows (10 / 11 — 64-bit)</h3>
               <p style="margin-bottom:14px;" data-i18n-html="dlWinDesc">Bản cài <code>KeySort_1.2.5_x64-setup.exe</code> / <code>.msi</code> (~3.6 MB), chạy hoàn toàn offline.</p>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a class="btn btn-primary btn-sm" id="dlWinExe" href="https://github.com/Daiphuc17408/keysort/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe" target="_blank" rel="noopener noreferrer" data-i18n="dlWinBtn">Tải bản .exe (Khuyên dùng)</a>
-                <a class="btn btn-secondary btn-sm" id="dlWinMsi" href="https://github.com/Daiphuc17408/keysort/releases/tag/v1.2.5" target="_blank" rel="noopener noreferrer" data-i18n="dlWinMsiBtn">Tải bản .msi</a>
+                <a class="btn btn-primary btn-sm" id="dlWinExe" href="https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe" target="_blank" rel="noopener noreferrer" data-i18n="dlWinBtn">Tải bản .exe (Khuyên dùng)</a>
+                <a class="btn btn-secondary btn-sm" id="dlWinMsi" href="https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64_en-US.msi" target="_blank" rel="noopener noreferrer" data-i18n="dlWinMsiBtn">Tải bản .msi</a>
               </div>
             </div>
             <div class="card">
               <div class="ico-box">🐧</div>
               <h3 data-i18n="dlLinTitle">Linux (Ubuntu / Debian .deb)</h3>
               <p style="margin-bottom:14px;" data-i18n-html="dlLinDesc">Gói <code>KeySort_1.2.5_amd64.deb</code> (~3.7 MB), đã tối ưu &amp; hardening.</p>
-              <a class="btn btn-secondary btn-sm" id="dlLinDeb" href="https://github.com/Daiphuc17408/keysort/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb" target="_blank" rel="noopener noreferrer" data-i18n="dlLinBtn">Tải bản .deb</a>
+              <a class="btn btn-secondary btn-sm" id="dlLinDeb" href="https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb" target="_blank" rel="noopener noreferrer" data-i18n="dlLinBtn">Tải bản .deb</a>
             </div>
           </div>
           <div class="card" style="margin-top:16px;padding:16px 18px;border-color:rgba(245,158,11,0.32);background:rgba(245,158,11,0.06);">
@@ -725,9 +725,9 @@
 
       // Central download URL config (update once public release / R2 links are live)
       const DOWNLOAD_URLS = {
-        winExe: "https://github.com/Daiphuc17408/keysort/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe",
-        winMsi: "https://github.com/Daiphuc17408/keysort/releases/tag/v1.2.5",
-        linuxDeb: "https://github.com/Daiphuc17408/keysort/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb",
+        winExe: "https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe",
+        winMsi: "https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64_en-US.msi",
+        linuxDeb: "https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb",
       };
       const setHref = (id, url) => { const el = document.getElementById(id); if (el && url) el.href = url; };
       setHref("dlWinExe", DOWNLOAD_URLS.winExe);
