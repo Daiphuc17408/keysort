@@ -828,11 +828,10 @@ export default function App() {
         >
           <div className="relative flex flex-col items-center gap-5 px-6 text-center">
             <div className="relative flex items-center justify-center">
-              <div className="ks-glow absolute h-36 w-36 rounded-full bg-amber-400/20 blur-3xl" />
               <img
                 src="/keysort-logo.png"
                 alt="KeySort"
-                className="ks-pop-in relative h-24 w-24 rounded-3xl object-cover shadow-2xl shadow-black/60 ring-1 ring-amber-400/30"
+                className="ks-pop-in h-20 w-20 rounded-xl border border-zinc-800 object-cover"
               />
             </div>
 
@@ -854,8 +853,8 @@ export default function App() {
             </div>
 
             <div className="ks-fade-up-late mt-1 flex flex-col items-center gap-3">
-              <div className="h-1 w-48 overflow-hidden rounded-full bg-zinc-800/90">
-                <div className="ks-progress h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300" />
+              <div className="h-1 w-44 overflow-hidden rounded-full bg-zinc-800">
+                <div className="ks-progress h-full rounded-full bg-amber-400" />
               </div>
               <span className="text-[11px] text-zinc-500">
                 {t.splashHint}
@@ -1230,63 +1229,50 @@ export default function App() {
             </>
           ) : (
             <div className="flex max-w-2xl flex-col items-center gap-5 px-4 text-center">
-              <div className="relative flex items-center justify-center">
-                <div className="absolute h-28 w-28 rounded-full bg-amber-400/15 blur-2xl" />
-                <img
-                  src="/keysort-logo.png"
-                  alt="KeySort"
-                  className="relative h-20 w-20 rounded-2xl object-cover shadow-2xl shadow-black/50 ring-1 ring-amber-400/25"
-                />
-              </div>
+              <img
+                src="/keysort-logo.png"
+                alt="KeySort"
+                className="h-16 w-16 rounded-xl border border-zinc-800 object-cover"
+              />
 
-              <div className="space-y-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/10 px-3 py-1 text-[11px] font-medium text-amber-300 ring-1 ring-amber-500/25">
-                  <Sparkles className="h-3 w-3" />
-                  {t.welcomeBadge}
-                </span>
+              <div className="space-y-1.5">
                 <h1 className="text-xl font-semibold tracking-tight text-white">
                   {t.emptyTitle}
                 </h1>
-                <p className="text-sm text-zinc-400">
+                <p className="max-w-md text-sm text-zinc-400">
                   {t.emptySub}
                 </p>
               </div>
 
               <button
                 onClick={handleOpenFolder}
-                className="flex items-center gap-2 rounded-lg bg-amber-400 px-6 py-2.5 text-sm font-semibold text-zinc-950 shadow-lg shadow-amber-500/20 transition hover:bg-amber-300"
+                className="flex h-10 items-center gap-2 rounded-lg bg-amber-400 px-5 text-sm font-semibold text-zinc-950 transition hover:bg-amber-300"
               >
                 <FolderOpen className="h-4 w-4" />
                 {t.openMediaBtn}
               </button>
 
-              <div className="mt-1 grid w-full grid-cols-1 gap-2.5 sm:grid-cols-3">
-                <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3 text-left">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-zinc-100">
-                    <Images className="h-3.5 w-3.5 text-amber-400" />
-                    {t.step1Title}
+              <div className="mt-2 w-full divide-y divide-zinc-800/80 border-t border-zinc-800/80 text-left">
+                <div className="grid grid-cols-[28px_1fr] items-baseline gap-2 py-2.5">
+                  <span className="font-mono text-[11px] text-zinc-500">01</span>
+                  <div>
+                    <span className="text-xs font-semibold text-zinc-100">{t.step1Title}</span>
+                    <span className="ml-2 text-xs text-zinc-400">{t.step1Desc}</span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                    {t.step1Desc}
-                  </p>
                 </div>
-                <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3 text-left">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-zinc-100">
-                    <CopyCheck className="h-3.5 w-3.5 text-amber-400" />
-                    {t.step2Title}
+                <div className="grid grid-cols-[28px_1fr] items-baseline gap-2 py-2.5">
+                  <span className="font-mono text-[11px] text-zinc-500">02</span>
+                  <div>
+                    <span className="text-xs font-semibold text-zinc-100">{t.step2Title}</span>
+                    <span className="ml-2 text-xs text-zinc-400">{t.step2Desc}</span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                    {t.step2Desc}
-                  </p>
                 </div>
-                <div className="rounded-xl border border-zinc-800/80 bg-zinc-900/50 p-3 text-left">
-                  <div className="flex items-center gap-2 text-xs font-semibold text-zinc-100">
-                    <Wand2 className="h-3.5 w-3.5 text-amber-400" />
-                    {t.step3Title}
+                <div className="grid grid-cols-[28px_1fr] items-baseline gap-2 py-2.5">
+                  <span className="font-mono text-[11px] text-zinc-500">03</span>
+                  <div>
+                    <span className="text-xs font-semibold text-zinc-100">{t.step3Title}</span>
+                    <span className="ml-2 text-xs text-zinc-400">{t.step3Desc}</span>
                   </div>
-                  <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                    {t.step3Desc}
-                  </p>
                 </div>
               </div>
             </div>
@@ -1817,8 +1803,8 @@ export default function App() {
 
       {/* Settings & Security Modal */}
       {showSettingsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[88vh] w-full max-w-xl flex-col rounded-2xl border border-zinc-700/80 bg-[#0e131d] p-5 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="flex max-h-[88vh] w-full max-w-xl flex-col rounded-xl border border-zinc-800 bg-[#0d1016] p-5">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-amber-400" />
@@ -2045,8 +2031,8 @@ export default function App() {
 
       {/* License Modal */}
       {showLicenseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md rounded-2xl border border-zinc-700/80 bg-[#0e131d] p-6 shadow-2xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-md rounded-xl border border-zinc-800 bg-[#0d1016] p-6">
             <div className="flex items-start justify-between">
               <div>
                 <h2 className="text-lg font-semibold text-white">KeySort Pro</h2>
