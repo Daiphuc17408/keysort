@@ -37,7 +37,7 @@ import type {
   SlotConfig,
 } from "./types";
 
-const CHECKOUT_URL = "https://phucster80.gumroad.com/l/keysort-pro";
+const CHECKOUT_URL = "https://keysort-app.daiphuc-keysort.workers.dev/#countries";
 
 const INITIAL_SLOTS: SlotConfig[] = Array.from({ length: 9 }, (_, i) => ({
   slot: i + 1,
@@ -841,7 +841,7 @@ export default function App() {
                   KeySort
                 </h1>
                 <span className="rounded-md bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-300 ring-1 ring-amber-400/30">
-                  v1.2.5
+                  v1.2.6
                 </span>
               </div>
               <p className="text-base font-medium text-amber-200/90">
@@ -875,7 +875,7 @@ export default function App() {
             />
             <span>KeySort</span>
             <span className="rounded bg-zinc-800 px-1.5 py-0.5 text-[10px] font-medium text-zinc-400">
-              v1.2.5
+              v1.2.6
             </span>
           </div>
           <button
