@@ -7,477 +7,600 @@
     <title>KeySort — Offline Photo &amp; Video Sorter</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --bg: #070a11;
-        --sidebar-bg: #0b0f19;
-        --header-bg: rgba(11, 15, 25, 0.86);
-        --surface: #111726;
-        --surface-hover: #171f33;
-        --border: rgba(255, 255, 255, 0.08);
-        --border-strong: rgba(255, 255, 255, 0.14);
-        --text: #f8fafc;
-        --muted: #94a3b8;
-        --muted-dim: #64748b;
-        --amber: #fbbf24;
-        --amber-soft: rgba(251, 191, 36, 0.12);
-        --amber-ring: rgba(251, 191, 36, 0.34);
-        --green: #34d399;
-        --green-soft: rgba(52, 211, 153, 0.13);
-        --rose: #fb7185;
-        --sidebar-w: 256px;
-        --header-h: 64px;
+        --bg: #0a0c10;
+        --bg-rail: #0d1016;
+        --bg-surface: #12161f;
+        --bg-surface-hover: #181d29;
+        --bg-input: #080a0e;
+        --border: #202634;
+        --border-strong: #2e3648;
+        --text: #f1f5f9;
+        --text-secondary: #a1abbd;
+        --text-muted: #768096;
+        --accent: #eab308;
+        --accent-hover: #facc15;
+        --accent-text: #0a0c10;
+        --accent-soft: rgba(234, 179, 8, 0.11);
+        --accent-border: rgba(234, 179, 8, 0.34);
+        --success: #22c55e;
+        --success-soft: rgba(34, 197, 94, 0.11);
+        --success-border: rgba(34, 197, 94, 0.35);
+        --danger: #f87171;
+        --danger-soft: rgba(248, 113, 113, 0.12);
+        --danger-border: rgba(248, 113, 113, 0.35);
+        --radius-sm: 6px;
+        --radius-md: 8px;
+        --radius-lg: 12px;
+        --sidebar-w: 244px;
+        --header-h: 56px;
+        --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, -apple-system, sans-serif;
+        --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
       }
 
       * { box-sizing: border-box; margin: 0; padding: 0; }
-      html, body { height: 100%; }
+      html { color-scheme: dark; }
       body {
         background: var(--bg);
         color: var(--text);
-        font-family: "Be Vietnam Pro", Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
+        font-family: var(--font-sans);
+        font-size: 14.5px;
         line-height: 1.55;
         -webkit-font-smoothing: antialiased;
         overflow-x: hidden;
       }
 
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+      }
+
+      /* SVG icon defaults */
+      .ico {
+        width: 16px; height: 16px; flex-shrink: 0;
+        stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; fill: none;
+      }
+      .ico-lg { width: 18px; height: 18px; }
+
       /* Header */
       .topbar {
-        position: fixed;
-        top: 0; left: 0; right: 0;
+        position: fixed; top: 0; left: 0; right: 0;
         height: var(--header-h);
         z-index: 50;
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 12px;
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
         padding: 0 20px;
-        background: var(--header-bg);
-        backdrop-filter: blur(16px);
-        -webkit-backdrop-filter: blur(16px);
+        background: rgba(13, 16, 22, 0.94);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         border-bottom: 1px solid var(--border);
       }
-      .top-left { display: flex; align-items: center; gap: 12px; }
+      .top-left { display: flex; align-items: center; gap: 10px; }
       .menu-btn {
         display: none;
-        background: rgba(255,255,255,0.06);
+        width: 36px; height: 36px;
+        align-items: center; justify-content: center;
+        border-radius: var(--radius-md);
         border: 1px solid var(--border);
-        color: #fff;
-        width: 38px; height: 38px;
-        border-radius: 10px;
-        font-size: 18px;
+        background: var(--bg-surface);
+        color: var(--text);
         cursor: pointer;
       }
       .brand {
-        display: flex; align-items: center; gap: 10px;
-        text-decoration: none; color: #fff; font-weight: 800; font-size: 17px; letter-spacing: -0.02em;
+        display: inline-flex; align-items: center; gap: 9px;
+        text-decoration: none; color: var(--text);
+        font-weight: 700; font-size: 15.5px; letter-spacing: -0.02em;
       }
       .brand img {
-        width: 32px; height: 32px; border-radius: 9px; object-fit: cover;
-        box-shadow: 0 0 0 1px var(--amber-ring);
+        width: 26px; height: 26px; border-radius: var(--radius-sm); object-fit: cover;
+        border: 1px solid var(--border-strong);
       }
       .brand-fallback {
-        width: 32px; height: 32px; border-radius: 9px;
-        background: var(--amber); color: #090c12;
+        width: 26px; height: 26px; border-radius: var(--radius-sm);
+        background: var(--accent); color: var(--accent-text);
         display: inline-flex; align-items: center; justify-content: center;
-        font-weight: 800; font-size: 13px;
+        font-family: var(--font-mono); font-weight: 700; font-size: 11px;
       }
-      .ver-pill {
-        font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 6px;
-        background: rgba(255,255,255,0.08); color: #cbd5e1;
+      .ver-tag {
+        font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+        color: var(--text-muted); padding: 2px 6px;
+        border: 1px solid var(--border); border-radius: var(--radius-sm);
+        background: var(--bg-input);
       }
-      .top-right { display: flex; align-items: center; gap: 10px; }
+      .top-right { display: flex; align-items: center; gap: 8px; }
       .lang-toggle {
-        display: inline-flex; background: rgba(255,255,255,0.05);
-        border: 1px solid var(--border); border-radius: 9px; padding: 3px; gap: 2px;
+        display: inline-flex;
+        border: 1px solid var(--border); border-radius: var(--radius-md);
+        background: var(--bg-input); padding: 2px; gap: 2px;
       }
       .lang-btn {
-        border: none; background: transparent; color: var(--muted);
-        font-size: 12px; font-weight: 700; padding: 5px 10px; border-radius: 6px; cursor: pointer;
+        border: none; background: transparent; color: var(--text-muted);
+        font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+        padding: 4px 8px; border-radius: 5px; cursor: pointer;
+        transition: background-color 140ms ease, color 140ms ease;
       }
-      .lang-btn.active { background: var(--amber); color: #090c12; }
+      .lang-btn:hover { color: var(--text); }
+      .lang-btn.active { background: var(--bg-surface-hover); color: var(--text); }
 
       /* Buttons */
       .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-        padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 14px;
-        text-decoration: none; border: none; cursor: pointer; transition: 0.15s ease;
-        font-family: inherit;
+        min-height: 40px; padding: 0 16px;
+        border-radius: var(--radius-md);
+        font-family: var(--font-sans); font-size: 13.5px; font-weight: 600;
+        text-decoration: none; border: 1px solid transparent; cursor: pointer;
+        transition: background-color 150ms ease, border-color 150ms ease, transform 120ms ease;
+        white-space: nowrap;
       }
-      .btn-sm { padding: 8px 14px; font-size: 13px; border-radius: 9px; }
-      .btn-primary { background: var(--amber); color: #090c12; }
-      .btn-primary:hover { background: #fcd34d; transform: translateY(-1px); }
+      .btn:active { transform: translateY(1px); }
+      .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+      .btn-sm { min-height: 34px; padding: 0 12px; font-size: 13px; }
+      .btn-primary {
+        background: var(--accent); color: var(--accent-text);
+      }
+      .btn-primary:hover { background: var(--accent-hover); }
       .btn-secondary {
-        background: rgba(255,255,255,0.06); color: #f1f5f9;
-        border: 1px solid var(--border-strong);
+        background: var(--bg-surface); color: var(--text);
+        border-color: var(--border-strong);
       }
-      .btn-secondary:hover { background: rgba(255,255,255,0.1); }
+      .btn-secondary:hover { background: var(--bg-surface-hover); border-color: #3d475e; }
 
-      /* Shell Layout */
-      .shell {
-        display: flex;
-        padding-top: var(--header-h);
-        min-height: 100vh;
-      }
+      /* Shell */
+      .shell { display: flex; padding-top: var(--header-h); min-height: 100vh; }
 
-      /* Fixed Left Sidebar */
+      /* Sidebar */
       .sidebar {
-        position: fixed;
-        top: var(--header-h);
-        left: 0; bottom: 0;
+        position: fixed; top: var(--header-h); left: 0; bottom: 0;
         width: var(--sidebar-w);
-        background: var(--sidebar-bg);
+        background: var(--bg-rail);
         border-right: 1px solid var(--border);
-        padding: 18px 12px 24px;
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-        overflow-y: auto;
-        z-index: 40;
-        transition: transform 0.2s ease;
+        padding: 16px 12px 20px;
+        display: flex; flex-direction: column; gap: 20px;
+        overflow-y: auto; z-index: 40;
+        transition: transform 180ms ease;
       }
       .side-group-title {
-        font-size: 11px; font-weight: 700; text-transform: uppercase;
-        letter-spacing: 0.06em; color: var(--muted-dim);
-        padding: 0 10px 6px;
+        font-size: 11px; font-weight: 600; letter-spacing: 0.04em;
+        color: var(--text-muted); padding: 0 10px 6px;
       }
+      .nav-list { display: flex; flex-direction: column; gap: 2px; }
       .nav-item {
-        width: 100%;
-        display: flex; align-items: center; gap: 10px;
-        padding: 10px 12px; border-radius: 10px;
+        width: 100%; display: flex; align-items: center; gap: 10px;
+        min-height: 38px; padding: 0 10px;
+        border-radius: var(--radius-md);
         background: transparent; border: 1px solid transparent;
-        color: #cbd5e1; font-size: 13.5px; font-weight: 600;
-        text-align: left; cursor: pointer; font-family: inherit;
-        transition: 0.14s ease;
+        color: var(--text-secondary); font-family: var(--font-sans);
+        font-size: 13.5px; font-weight: 500; text-align: left; cursor: pointer;
+        transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
       }
-      .nav-item:hover { background: rgba(255,255,255,0.05); color: #fff; }
+      .nav-item:hover { background: rgba(255, 255, 255, 0.04); color: var(--text); }
       .nav-item.active {
-        background: var(--amber-soft);
-        border-color: var(--amber-ring);
-        color: #fde68a;
+        background: var(--accent-soft);
+        border-color: var(--accent-border);
+        color: #fef08a;
+        font-weight: 600;
       }
-      .nav-ico { width: 18px; text-align: center; font-size: 14px; }
       .side-footer {
         margin-top: auto;
-        padding: 12px;
-        border-radius: 12px;
-        background: rgba(255,255,255,0.03);
-        border: 1px solid var(--border);
-        font-size: 12px;
-        color: var(--muted);
+        padding: 12px; border-radius: var(--radius-md);
+        background: var(--bg-input); border: 1px solid var(--border);
+        font-size: 12px; color: var(--text-muted); line-height: 1.5;
       }
-      .side-footer strong { color: #f8fafc; display: block; margin-bottom: 2px; }
+      .side-footer strong {
+        color: var(--text); font-family: var(--font-mono);
+        font-size: 11.5px; display: block; margin-bottom: 2px;
+      }
 
       /* Main Content */
       .main {
-        flex: 1;
-        margin-left: var(--sidebar-w);
+        flex: 1; margin-left: var(--sidebar-w);
         width: calc(100% - var(--sidebar-w));
-        padding: 40px clamp(24px, 4vw, 56px) 72px;
-        position: relative;
+        padding: 40px clamp(20px, 4vw, 48px) 72px;
       }
-      .main::before {
-        content: "";
-        position: fixed;
-        top: 64px; right: 0;
-        width: 600px; height: 420px;
-        background: radial-gradient(circle, rgba(245, 158, 11, 0.10), transparent 70%);
-        pointer-events: none;
-        z-index: 0;
+      .view {
+        display: none; max-width: 960px; width: 100%; margin: 0 auto;
+        animation: fadeIn 180ms ease;
       }
-      .view { display: none; position: relative; z-index: 1; max-width: 1040px; width: 100%; margin: 0 auto; animation: fadeIn 0.2s ease; }
       .view.active { display: block; }
       @keyframes fadeIn {
-        from { opacity: 0; transform: translateY(6px); }
+        from { opacity: 0; transform: translateY(4px); }
         to { opacity: 1; transform: translateY(0); }
       }
 
-      /* Headings & Badges */
-      .eyebrow {
-        display: inline-flex; align-items: center; gap: 7px;
-        padding: 5px 12px; border-radius: 999px;
-        background: var(--amber-soft); border: 1px solid var(--amber-ring);
-        color: #fde68a; font-size: 12px; font-weight: 600; margin-bottom: 14px;
-      }
       .page-title {
-        font-size: clamp(28px, 3.8vw, 42px);
-        font-weight: 800; letter-spacing: -0.028em; line-height: 1.15; margin-bottom: 12px;
+        font-size: clamp(26px, 3.2vw, 38px);
+        font-weight: 700; letter-spacing: -0.028em; line-height: 1.18;
+        margin-bottom: 12px; color: var(--text);
       }
-      .page-sub { font-size: 16px; color: var(--muted); max-width: 660px; margin-bottom: 24px; }
-      .accent { color: var(--amber); }
+      .page-sub {
+        font-size: 15px; color: var(--text-secondary);
+        max-width: 62ch; margin-bottom: 24px; line-height: 1.6;
+      }
+      .specs-line {
+        display: flex; flex-wrap: wrap; gap: 8px 18px;
+        margin-bottom: 20px;
+        font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+      }
+      .specs-line span { display: inline-flex; align-items: center; gap: 6px; }
+      .dot-ok { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
 
-      /* Cards & Grids */
-      .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-      .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
-      .card {
-        background: var(--surface); border: 1px solid var(--border);
-        border-radius: 16px; padding: 22px;
-      }
-      .card h3 { font-size: 16px; font-weight: 700; margin-bottom: 6px; color: #fff; }
-      .card p { font-size: 14px; color: var(--muted); }
-      .ico-box {
-        width: 38px; height: 38px; border-radius: 10px;
-        background: var(--amber-soft); border: 1px solid var(--amber-ring);
-        color: var(--amber); display: inline-flex; align-items: center; justify-content: center;
-        font-size: 17px; margin-bottom: 12px;
-      }
-
-      /* App Mockup */
-      .mockup {
-        margin-top: 28px;
-        border-radius: 16px;
+      /* Hero workbench preview */
+      .workbench {
+        margin-top: 32px;
         border: 1px solid var(--border-strong);
-        background: #0c101a;
+        border-radius: var(--radius-lg);
+        background: #0d1016;
         overflow: hidden;
-        box-shadow: 0 24px 60px rgba(0,0,0,0.5);
       }
-      .mock-bar {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 10px 14px; background: #121826; border-bottom: 1px solid var(--border);
-        font-size: 12px; color: var(--muted);
+      .wb-bar {
+        display: flex; align-items: center; justify-content: space-between; gap: 12px;
+        padding: 9px 14px;
+        background: #12161f; border-bottom: 1px solid var(--border);
+        font-family: var(--font-mono); font-size: 11.5px; color: var(--text-secondary);
       }
-      .dots { display: flex; gap: 6px; }
-      .dot { width: 10px; height: 10px; border-radius: 50%; }
-      .dot.r { background: #ef4444; } .dot.y { background: #f59e0b; } .dot.g { background: #10b981; }
-      .mock-body { padding: 18px; display: flex; flex-direction: column; gap: 12px; }
-      .mock-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-      .mock-frame {
-        height: 170px; border-radius: 12px; padding: 12px;
+      .wb-dots { display: flex; gap: 6px; }
+      .wb-dot { width: 9px; height: 9px; border-radius: 50%; background: #2e3648; }
+      .wb-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+      .wb-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+      .wb-frame {
+        height: 180px; border-radius: var(--radius-md); padding: 10px;
         display: flex; flex-direction: column; justify-content: space-between;
-        border: 1px solid rgba(255,255,255,0.08);
+        border: 1px solid var(--border);
+        background: #12161f;
       }
-      .mock-frame.a {
-        border-color: rgba(251,191,36,0.55);
-        background: radial-gradient(circle at 75% 25%, rgba(251,191,36,0.48), transparent 38%), linear-gradient(155deg, #1e293b, #0f172a 50%, #3b1d0a);
+      .wb-frame.selected { border-color: var(--accent); }
+      .wb-frame-a {
+        background: linear-gradient(160deg, #1d2432 0%, #11151d 60%, #262015 100%);
       }
-      .mock-frame.b {
-        background: radial-gradient(circle at 25% 30%, rgba(56,189,248,0.4), transparent 40%), linear-gradient(160deg, #172554, #0f172a 55%, #1e1b4b);
+      .wb-frame-b {
+        background: linear-gradient(160deg, #161d2b 0%, #0f131b 60%, #15222c 100%);
       }
-      .chip {
-        display: inline-block; padding: 3px 8px; border-radius: 6px;
-        background: rgba(9,12,18,0.72); font-size: 11px; font-weight: 600;
+      .wb-meta-row { display: flex; justify-content: space-between; gap: 6px; }
+      .wb-chip {
+        display: inline-block; padding: 2px 7px; border-radius: 4px;
+        background: rgba(8, 10, 14, 0.85); border: 1px solid var(--border);
+        font-family: var(--font-mono); font-size: 11px; color: var(--text-secondary);
       }
-      .mock-slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 8px; }
-      .slot-p {
-        display: flex; align-items: center; justify-content: space-between;
-        padding: 7px 10px; border-radius: 9px; background: #141b2b;
-        border: 1px solid var(--border); font-size: 12px;
+      .wb-chip.accent { color: #fde047; border-color: var(--accent-border); }
+      .wb-slots {
+        display: grid; grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); gap: 6px;
+      }
+      .wb-slot {
+        display: flex; align-items: center; justify-content: space-between; gap: 6px;
+        padding: 7px 9px; border-radius: var(--radius-sm);
+        background: var(--bg-surface); border: 1px solid var(--border);
+        font-size: 12px; color: var(--text);
       }
       .kbd {
-        width: 20px; height: 20px; border-radius: 5px; background: #232d42;
-        color: var(--amber); font-size: 11px; font-weight: 800;
+        min-width: 20px; height: 20px; padding: 0 5px;
+        border-radius: 4px; background: var(--bg-input);
+        border: 1px solid var(--border-strong);
+        color: var(--accent); font-family: var(--font-mono);
+        font-size: 11px; font-weight: 600;
         display: inline-flex; align-items: center; justify-content: center;
+      }
+      .wb-count { font-family: var(--font-mono); font-size: 11px; color: var(--success); }
+
+      /* Feature list (asymmetric hairline rows instead of uniform card grid) */
+      .feature-list {
+        border-top: 1px solid var(--border);
+      }
+      .feature-row {
+        display: grid; grid-template-columns: 44px minmax(0, 220px) 1fr; gap: 16px;
+        padding: 20px 0; border-bottom: 1px solid var(--border); align-items: start;
+      }
+      .feat-num {
+        font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); padding-top: 3px;
+      }
+      .feat-title {
+        font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.01em;
+      }
+      .feat-desc {
+        font-size: 14px; color: var(--text-secondary); line-height: 1.6; max-width: 56ch;
+      }
+
+      /* Download cards */
+      .dl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+      .panel {
+        background: var(--bg-surface); border: 1px solid var(--border);
+        border-radius: var(--radius-lg); padding: 20px;
+      }
+      .panel-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+      .panel-head h2 { font-size: 16px; font-weight: 600; color: var(--text); }
+      .panel p { font-size: 13.5px; color: var(--text-secondary); margin-bottom: 14px; }
+      .dl-meta {
+        font-family: var(--font-mono); font-size: 12px; color: var(--text-muted);
+        margin-bottom: 14px;
+      }
+      .dl-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+      .notice {
+        margin-top: 16px; padding: 14px 16px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--accent-border);
+        background: var(--accent-soft);
+      }
+      .notice-title {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 13px; font-weight: 600; color: #fde047; margin-bottom: 6px;
+      }
+      .notice p {
+        font-size: 13px; color: var(--text-secondary); line-height: 1.6; margin: 0;
+      }
+      .notice code {
+        font-family: var(--font-mono); font-size: 12px;
+        padding: 1px 5px; border-radius: 4px;
+        background: rgba(8, 10, 14, 0.7); border: 1px solid var(--border); color: var(--text);
       }
 
       /* Country Directory */
-      .search-box {
-        width: 100%; max-width: 460px;
-        padding: 12px 16px; border-radius: 12px;
-        background: #0d121f; border: 1px solid var(--border-strong);
-        color: #fff; font-size: 14px; font-family: inherit; outline: none;
-        margin-bottom: 18px;
+      .search-wrap { position: relative; max-width: 420px; margin-bottom: 16px; }
+      .search-wrap .ico {
+        position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
+        color: var(--text-muted); pointer-events: none;
       }
-      .search-box:focus { border-color: var(--amber); }
+      .search-box {
+        width: 100%; height: 42px; padding: 0 14px 0 36px;
+        border-radius: var(--radius-md);
+        background: var(--bg-input); border: 1px solid var(--border-strong);
+        color: var(--text); font-family: var(--font-sans); font-size: 14px;
+      }
+      .search-box:focus { border-color: var(--accent); outline: none; }
       .country-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-        gap: 10px;
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px;
       }
       .country-card {
-        display: flex; align-items: center; gap: 11px;
-        padding: 12px 14px; border-radius: 12px;
-        background: var(--surface); border: 1px solid var(--border);
-        color: #f1f5f9; text-align: left; cursor: pointer; font-family: inherit;
-        transition: 0.14s ease;
+        display: flex; align-items: center; gap: 10px;
+        padding: 11px 12px; border-radius: var(--radius-md);
+        background: var(--bg-surface); border: 1px solid var(--border);
+        color: var(--text); text-align: left; cursor: pointer;
+        font-family: var(--font-sans);
+        transition: background-color 140ms ease, border-color 140ms ease;
       }
-      .country-card:hover {
-        background: var(--surface-hover);
-        border-color: var(--amber-ring);
-        transform: translateY(-1px);
+      .country-card:hover { background: var(--bg-surface-hover); border-color: var(--border-strong); }
+      .country-card.detected { border-color: var(--success-border); background: var(--success-soft); }
+      .flag { font-size: 18px; line-height: 1; }
+      .c-name { font-size: 13.5px; font-weight: 600; display: block; }
+      .c-sub { font-size: 11.5px; color: var(--text-muted); }
+      .empty-state {
+        grid-column: 1 / -1; padding: 24px; text-align: center;
+        border: 1px dashed var(--border-strong); border-radius: var(--radius-md);
+        color: var(--text-muted); font-size: 13.5px;
       }
-      .country-card.detected {
-        border-color: var(--green);
-        background: rgba(52, 211, 153, 0.08);
-      }
-      .flag { font-size: 22px; line-height: 1; }
-      .c-name { font-size: 13.5px; font-weight: 700; display: block; }
-      .c-sub { font-size: 11px; color: var(--muted); }
 
-      /* Checkout Views */
+      /* Checkout */
       .checkout-card {
-        max-width: 560px;
-        margin: 0 auto;
-        background: var(--surface);
-        border: 1px solid var(--border-strong);
-        border-radius: 20px;
-        padding: 28px;
+        max-width: 520px; margin: 0 auto;
+        background: var(--bg-surface); border: 1px solid var(--border-strong);
+        border-radius: var(--radius-lg); padding: 24px;
       }
       .back-link {
         display: inline-flex; align-items: center; gap: 6px;
-        background: none; border: none; color: var(--muted);
-        font-size: 13px; font-weight: 600; cursor: pointer; margin-bottom: 16px;
-        font-family: inherit;
+        background: none; border: none; color: var(--text-secondary);
+        font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+        cursor: pointer; margin-bottom: 14px; padding: 4px 0;
       }
-      .back-link:hover { color: #fff; }
+      .back-link:hover { color: var(--text); }
+      .badge-line {
+        display: inline-flex; align-items: center; gap: 6px;
+        font-family: var(--font-mono); font-size: 11.5px; font-weight: 600;
+        color: #fde047; margin-bottom: 10px;
+      }
+      .checkout-card h2 {
+        font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px;
+      }
       .vn-input {
-        width: 100%; padding: 12px 14px; border-radius: 10px;
-        border: 1px solid var(--border-strong); background: #080c15;
-        color: #fff; font-size: 14px; font-family: inherit; outline: none; margin: 12px 0;
+        width: 100%; height: 42px; padding: 0 12px; margin: 14px 0 10px;
+        border-radius: var(--radius-md);
+        border: 1px solid var(--border-strong); background: var(--bg-input);
+        color: var(--text); font-family: var(--font-sans); font-size: 14px;
       }
-      .vn-input:focus { border-color: var(--amber); }
+      .vn-input:focus { border-color: var(--accent); outline: none; }
+      .error-box {
+        display: none; margin-top: 10px; padding: 10px 12px;
+        border-radius: var(--radius-md); font-size: 13px;
+        background: var(--danger-soft); color: #fecaca; border: 1px solid var(--danger-border);
+      }
       .qr-wrap { text-align: center; margin-top: 16px; }
       .qr-wrap img {
-        width: 240px; max-width: 100%; border-radius: 14px; background: #fff; padding: 8px;
+        width: 220px; max-width: 100%; border-radius: var(--radius-md);
+        background: #fff; padding: 8px; margin-bottom: 6px;
       }
       .info-row {
         display: flex; justify-content: space-between; align-items: center; gap: 8px;
-        padding: 9px 12px; background: #0d1322; border: 1px solid var(--border);
-        border-radius: 10px; margin-top: 8px; font-size: 13px;
+        padding: 9px 12px; background: var(--bg-input); border: 1px solid var(--border);
+        border-radius: var(--radius-sm); margin-top: 6px; font-size: 13px;
       }
       .copy-btn {
-        background: var(--amber-soft); color: #fde68a; border: 1px solid var(--amber-ring);
-        border-radius: 6px; padding: 4px 9px; font-size: 11px; font-weight: 700; cursor: pointer;
-        margin-left: 6px;
+        background: var(--bg-surface); color: var(--text); border: 1px solid var(--border-strong);
+        border-radius: 5px; padding: 3px 8px; font-size: 11.5px; font-weight: 600;
+        cursor: pointer; margin-left: 8px;
       }
+      .copy-btn:hover { border-color: var(--accent); }
       .status-pill {
-        display: inline-block; margin-top: 14px; padding: 6px 14px; border-radius: 999px;
-        font-size: 12px; font-weight: 600;
-        background: var(--amber-soft); color: #fde68a; border: 1px solid var(--amber-ring);
+        display: inline-block; margin-top: 12px; padding: 5px 12px;
+        border-radius: var(--radius-sm); font-size: 12px; font-weight: 600;
+        background: var(--accent-soft); color: #fde047; border: 1px solid var(--accent-border);
       }
-      .status-pill.paid { background: var(--green-soft); color: var(--green); border-color: rgba(52,211,153,0.35); }
+      .status-pill.paid {
+        background: var(--success-soft); color: #86efac; border-color: var(--success-border);
+      }
       .key-box {
-        margin-top: 14px; padding: 16px; border-radius: 12px;
-        background: #0d1f19; border: 1px solid rgba(52,211,153,0.45); text-align: center;
+        margin-top: 12px; padding: 14px; border-radius: var(--radius-md);
+        background: var(--success-soft); border: 1px solid var(--success-border); text-align: center;
       }
       .key-box code {
-        display: block; font-size: 19px; font-weight: 800; color: var(--green);
-        letter-spacing: 1px; margin: 8px 0 12px; font-family: ui-monospace, monospace;
+        display: block; font-size: 18px; font-weight: 700; color: #86efac;
+        letter-spacing: 0.04em; margin: 6px 0 10px; font-family: var(--font-mono);
+      }
+      .price-big {
+        font-family: var(--font-mono); font-size: 30px; font-weight: 700;
+        color: var(--text); margin: 8px 0 10px;
+      }
+      .price-big span {
+        font-family: var(--font-sans); font-size: 13.5px; font-weight: 400; color: var(--text-muted);
       }
 
-      /* Support buttons */
-      .sup-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-      .sup-btn {
-        display: inline-flex; align-items: center; gap: 8px;
-        padding: 11px 18px; border-radius: 10px; font-size: 13.5px; font-weight: 700;
-        text-decoration: none; color: #fff;
+      /* FAQ */
+      .faq-list { border-top: 1px solid var(--border); max-width: 720px; }
+      details { border-bottom: 1px solid var(--border); padding: 16px 0; }
+      summary {
+        cursor: pointer; font-weight: 600; font-size: 14.5px; color: var(--text); list-style: none;
+        display: flex; justify-content: space-between; align-items: center; gap: 12px;
       }
-      .sup-zalo { background: #0068ff; }
-      .sup-fb { background: #1877f2; }
-      .sup-mail { background: rgba(255,255,255,0.08); border: 1px solid var(--border-strong); }
+      summary::-webkit-details-marker { display: none; }
+      summary::after { content: "+"; font-family: var(--font-mono); color: var(--text-muted); font-size: 16px; }
+      details[open] summary::after { content: "−"; color: var(--accent); }
+      details p { margin-top: 8px; font-size: 14px; color: var(--text-secondary); line-height: 1.6; max-width: 64ch; }
 
-      details {
-        background: var(--surface); border: 1px solid var(--border);
-        border-radius: 12px; padding: 15px 18px; margin-bottom: 10px;
-      }
-      summary { cursor: pointer; font-weight: 700; font-size: 14.5px; }
-      details p { margin-top: 8px; font-size: 14px; color: var(--muted); }
+      /* Support */
+      .sup-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 
-      .backdrop {
-        display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 35;
-      }
+      /* Mobile backdrop */
+      .backdrop { display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.65); z-index: 35; }
+
       @media (max-width: 860px) {
-        .menu-btn { display: inline-flex; align-items: center; justify-content: center; }
+        .menu-btn { display: inline-flex; }
         .sidebar { transform: translateX(-100%); }
         .sidebar.open { transform: translateX(0); }
         .backdrop.open { display: block; }
-        .main { margin-left: 0; width: 100%; padding: 24px 18px 56px; }
-        .mock-stage { grid-template-columns: 1fr; }
+        .main { margin-left: 0; width: 100%; padding: 24px 16px 56px; }
+        .wb-stage { grid-template-columns: 1fr; }
+        .feature-row { grid-template-columns: 1fr; gap: 6px; padding: 16px 0; }
+        .feat-num { padding-top: 0; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          animation-duration: 0.01ms !important;
+          transition-duration: 0.01ms !important;
+        }
       }
     </style>
   </head>
   <body>
-    <!-- Fixed Header -->
     <header class="topbar">
       <div class="top-left">
-        <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu">☰</button>
+        <button type="button" class="menu-btn" id="menuBtn" aria-label="Toggle menu" aria-expanded="false" aria-controls="sidebar">
+          <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+        </button>
         <a href="#home" class="brand" data-view="home" translate="no">
-          <img src="../public/keysort-logo.png" alt="KeySort" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
-          <span class="brand-fallback" style="display:none;">KS</span>
+          <img src="../public/keysort-logo.png" alt="KeySort logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-flex';" />
+          <span class="brand-fallback" style="display:none;" aria-hidden="true">KS</span>
           <span>KeySort</span>
-          <span class="ver-pill">v1.2.5</span>
+          <span class="ver-tag">v1.2.5</span>
         </a>
       </div>
       <div class="top-right">
-        <div class="lang-toggle">
-          <button type="button" class="lang-btn active" id="langVi">VI</button>
-          <button type="button" class="lang-btn" id="langEn">EN</button>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button type="button" class="lang-btn active" id="langVi" aria-pressed="true">VI</button>
+          <button type="button" class="lang-btn" id="langEn" aria-pressed="false">EN</button>
         </div>
-        <button type="button" class="btn btn-primary btn-sm" data-view="countries" id="topBuyBtn">
-          Mua bản quyền
-        </button>
+        <button type="button" class="btn btn-primary btn-sm" data-view="countries" id="topBuyBtn">Mua bản quyền</button>
       </div>
     </header>
 
-    <div class="backdrop" id="backdrop"></div>
+    <div class="backdrop" id="backdrop" aria-hidden="true"></div>
 
     <div class="shell">
-      <!-- Fixed Left Sidebar -->
-      <aside class="sidebar" id="sidebar">
-        <div>
-          <div class="side-group-title" data-i18n="gIntro">Giới thiệu</div>
-          <button type="button" class="nav-item active" data-view="home"><span class="nav-ico">⌂</span><span data-i18n="nHome">Trang chủ</span></button>
-          <button type="button" class="nav-item" data-view="features"><span class="nav-ico">✦</span><span data-i18n="nFeatures">Tính năng</span></button>
-          <button type="button" class="nav-item" data-view="download"><span class="nav-ico">↓</span><span data-i18n="nDownload">Tải bộ cài &amp; Dùng thử</span></button>
-        </div>
+      <aside class="sidebar" id="sidebar" aria-label="Navigation">
+        <nav>
+          <div class="side-group-title" data-i18n="gIntro">Sản phẩm</div>
+          <div class="nav-list">
+            <button type="button" class="nav-item active" data-view="home" aria-current="page">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+              <span data-i18n="nHome">Trang chủ</span>
+            </button>
+            <button type="button" class="nav-item" data-view="features">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="9" y1="4" x2="9" y2="20"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+              <span data-i18n="nFeatures">Tính năng</span>
+            </button>
+            <button type="button" class="nav-item" data-view="download">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg>
+              <span data-i18n="nDownload">Tải bộ cài</span>
+            </button>
+          </div>
+        </nav>
 
-        <div>
-          <div class="side-group-title" data-i18n="gBuy">Bản quyền &amp; Quốc gia</div>
-          <button type="button" class="nav-item" data-view="countries"><span class="nav-ico">🌍</span><span data-i18n="nCountries">Chọn quốc gia mua key</span></button>
-        </div>
+        <nav>
+          <div class="side-group-title" data-i18n="gBuy">Bản quyền</div>
+          <div class="nav-list">
+            <button type="button" class="nav-item" data-view="countries">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+              <span data-i18n="nCountries">Chọn quốc gia</span>
+            </button>
+          </div>
+        </nav>
 
-        <div>
+        <nav>
           <div class="side-group-title" data-i18n="gSupport">Trợ giúp</div>
-          <button type="button" class="nav-item" data-view="faq"><span class="nav-ico">?</span><span data-i18n="nFaq">Câu hỏi thường gặp</span></button>
-          <button type="button" class="nav-item" data-view="support"><span class="nav-ico">✉</span><span data-i18n="nSupport">Liên hệ hỗ trợ</span></button>
-        </div>
+          <div class="nav-list">
+            <button type="button" class="nav-item" data-view="faq">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 0 1 5 .5c0 2-2.5 2-2.5 4"/><circle cx="12" cy="17.5" r="0.6" fill="currentColor"/></svg>
+              <span data-i18n="nFaq">Câu hỏi thường gặp</span>
+            </button>
+            <button type="button" class="nav-item" data-view="support">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <span data-i18n="nSupport">Liên hệ hỗ trợ</span>
+            </button>
+          </div>
+        </nav>
 
         <div class="side-footer">
           <strong translate="no">KeySort v1.2.5</strong>
-          100% Offline • Rust + Tauri v2<br />
-          Windows &amp; Linux
+          Rust + Tauri v2 · 100% Offline<br />
+          Windows 10/11 &amp; Linux (.deb)
         </div>
       </aside>
 
-      <!-- Main Area -->
       <main class="main">
         <!-- HOME -->
         <section class="view active" id="view-home">
-          <span class="eyebrow" data-i18n="heroPill">● Viết bằng Rust • File cài siêu nhẹ 3.7 MB • 100% Offline</span>
-          <h1 class="page-title" data-i18n-html="heroTitle">
-            Phân loại 1.000 ảnh &amp; video<br /><span class="accent">trong vài phút bằng phím 1–9</span>
-          </h1>
+          <div class="specs-line">
+            <span><span class="dot-ok" aria-hidden="true"></span>Rust + Tauri v2</span>
+            <span>2.66 MB (.exe)</span>
+            <span>100% Offline</span>
+            <span data-i18n="specTrial">Dùng thử 7 ngày</span>
+          </div>
+          <h1 class="page-title" data-i18n="heroTitle">Phân loại 1.000 ảnh &amp; video bằng phím 1–9</h1>
           <p class="page-sub" data-i18n="heroSub">
-            Ngừng kéo thả thủ công hoặc trả phí cloud hàng tháng. Xem trước tức thì, so sánh song song (C), dọn ảnh trùng 1 click và tự sắp xếp thư mục theo ngày — hoàn tác an toàn tuyệt đối.
+            Chạy hoàn toàn trên máy Windows và Linux, không tải file lên cloud. Xem trước tức thì, so sánh 2 ảnh cạnh nhau bằng phím C, dọn file trùng 1 click và đổi tên hàng loạt có hoàn tác.
           </p>
-          <div style="display:flex;gap:12px;flex-wrap:wrap;">
-            <button type="button" class="btn btn-primary" data-view="countries" data-i18n="heroBuy">Chọn quốc gia &amp; Mua bản quyền</button>
-            <button type="button" class="btn btn-secondary" data-view="download" data-i18n="heroTry">Dùng thử 7 ngày miễn phí</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary" data-view="download" data-i18n="heroDownload">Tải dùng thử 7 ngày</button>
+            <button type="button" class="btn btn-secondary" data-view="countries" data-i18n="heroBuy">Chọn quốc gia &amp; Mua key</button>
           </div>
 
-          <div class="mockup">
-            <div class="mock-bar">
-              <div class="dots"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span></div>
-              <span translate="no">KeySort — Sort (248) • Compare (C)</span>
-              <span class="chip" style="color:var(--amber);">Trial: 7d left</span>
+          <div class="workbench" aria-label="KeySort workspace preview">
+            <div class="wb-bar">
+              <div class="wb-dots" aria-hidden="true"><span class="wb-dot"></span><span class="wb-dot"></span><span class="wb-dot"></span></div>
+              <span translate="no">KeySort — 248 files · Compare (C)</span>
+              <span class="wb-chip accent" translate="no">Trial: 7d</span>
             </div>
-            <div class="mock-body">
-              <div class="mock-stage">
-                <div class="mock-frame a">
-                  <div style="display:flex;justify-content:space-between;"><span class="chip" style="color:var(--amber);">Current</span><span class="chip">IMG_2041.JPG</span></div>
-                  <span class="chip">4032 × 3024 px • 3.8 MB</span>
+            <div class="wb-body">
+              <div class="wb-stage">
+                <div class="wb-frame selected wb-frame-a">
+                  <div class="wb-meta-row"><span class="wb-chip accent">Current</span><span class="wb-chip">IMG_2041.JPG</span></div>
+                  <span class="wb-chip">4032 × 3024 · 3.8 MB</span>
                 </div>
-                <div class="mock-frame b">
-                  <div style="display:flex;justify-content:space-between;"><span class="chip">Next (C)</span><span class="chip">IMG_2042.JPG</span></div>
-                  <span class="chip">4032 × 3024 px • 3.9 MB</span>
+                <div class="wb-frame wb-frame-b">
+                  <div class="wb-meta-row"><span class="wb-chip">Next (C)</span><span class="wb-chip">IMG_2042.JPG</span></div>
+                  <span class="wb-chip">4032 × 3024 · 3.9 MB</span>
                 </div>
               </div>
-              <div class="mock-slots" translate="no">
-                <div class="slot-p"><span class="kbd">1</span><span>Keep</span><span style="color:var(--green);font-size:11px;">+42</span></div>
-                <div class="slot-p"><span class="kbd">2</span><span>Best</span><span style="color:var(--green);font-size:11px;">+19</span></div>
-                <div class="slot-p"><span class="kbd">3</span><span>Travel</span><span style="color:var(--green);font-size:11px;">+31</span></div>
-                <div class="slot-p"><span class="kbd">4</span><span>Family</span><span style="color:var(--green);font-size:11px;">+14</span></div>
-                <div class="slot-p"><span class="kbd">5</span><span>Video</span><span style="color:var(--green);font-size:11px;">+8</span></div>
-                <div class="slot-p"><span class="kbd">6</span><span>Edit</span><span style="color:var(--green);font-size:11px;">+5</span></div>
+              <div class="wb-slots" translate="no">
+                <div class="wb-slot"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="kbd">1</span>Keep</span><span class="wb-count">+42</span></div>
+                <div class="wb-slot"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="kbd">2</span>Best</span><span class="wb-count">+19</span></div>
+                <div class="wb-slot"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="kbd">3</span>Travel</span><span class="wb-count">+31</span></div>
+                <div class="wb-slot"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="kbd">4</span>Family</span><span class="wb-count">+14</span></div>
+                <div class="wb-slot"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="kbd">5</span>Video</span><span class="wb-count">+8</span></div>
+                <div class="wb-slot"><span style="display:inline-flex;align-items:center;gap:6px;"><span class="kbd">6</span>Edit</span><span class="wb-count">+5</span></div>
               </div>
             </div>
           </div>
@@ -486,70 +609,104 @@
         <!-- FEATURES -->
         <section class="view" id="view-features">
           <h1 class="page-title" data-i18n="nFeatures">Tính năng</h1>
-          <p class="page-sub" data-i18n="featSub">Đủ công cụ dọn kho ảnh trong 1 ứng dụng offline nhẹ tênh, không thu thập dữ liệu.</p>
-          <div class="grid-4">
-            <div class="card"><div class="ico-box">⌨</div><h3 data-i18n="f1t">Phím 1–9 siêu nhanh</h3><p data-i18n="f1d">Gán tối đa 9 thư mục đích, lưu Preset dùng lại và tự chặn chọn nhầm thư mục nguồn/code.</p></div>
-            <div class="card"><div class="ico-box">◫</div><h3 data-i18n="f2t">So sánh song song (C)</h3><p data-i18n="f2d">Đặt ảnh hiện tại cạnh ảnh kế tiếp, zoom 400%, xoay ảnh và xem độ phân giải gốc.</p></div>
-            <div class="card"><div class="ico-box">⧉</div><h3 data-i18n="f3t">Dọn ảnh trùng 1 click</h3><p data-i18n="f3d">Băm nội dung 3 bước tìm chính xác file dư thừa, giữ bản cũ nhất và đưa bản sao vào Thùng rác.</p></div>
-            <div class="card"><div class="ico-box">✦</div><h3 data-i18n="f4t">Auto-Sort &amp; Batch Rename</h3><p data-i18n="f4d">Chia thư mục theo Năm/Tháng (YYYY/MM), Ảnh/Video hoặc đổi tên theo Prefix kèm Hoàn tác hàng loạt.</p></div>
+          <p class="page-sub" data-i18n="featSub">Các công cụ chính để dọn thư mục ảnh và video local mà không cần tài khoản hay kết nối mạng.</p>
+          <div class="feature-list">
+            <div class="feature-row">
+              <div class="feat-num">01</div>
+              <h2 class="feat-title" data-i18n="f1t">Phím tắt 1–9 &amp; Preset</h2>
+              <p class="feat-desc" data-i18n="f1d">Gán tối đa 9 thư mục đích, lưu Preset để dùng lại giữa nhiều buổi chụp và tự chặn chọn nhầm thư mục nguồn hoặc thư mục code.</p>
+            </div>
+            <div class="feature-row">
+              <div class="feat-num">02</div>
+              <h2 class="feat-title" data-i18n="f2t">So sánh song song (phím C)</h2>
+              <p class="feat-desc" data-i18n="f2d">Đặt ảnh hiện tại cạnh ảnh kế tiếp, zoom 100–400%, xoay ảnh bằng phím R và xem độ phân giải gốc để lọc nhanh ảnh chụp liên tiếp.</p>
+            </div>
+            <div class="feature-row">
+              <div class="feat-num">03</div>
+              <h2 class="feat-title" data-i18n="f3t">Dọn file trùng nội dung</h2>
+              <p class="feat-desc" data-i18n="f3d">Băm nội dung 3 bước để phát hiện bản sao chính xác, giữ lại bản gốc cũ nhất và đưa bản dư vào Thùng rác hệ thống.</p>
+            </div>
+            <div class="feature-row">
+              <div class="feat-num">04</div>
+              <h2 class="feat-title" data-i18n="f4t">Auto-Sort &amp; Batch Rename</h2>
+              <p class="feat-desc" data-i18n="f4d">Chia thư mục theo Năm/Tháng (YYYY/MM) hoặc Ảnh/Video, đổi tên hàng loạt theo Prefix, có xem trước kế hoạch và Undo/Redo.</p>
+            </div>
           </div>
         </section>
 
         <!-- DOWNLOAD -->
         <section class="view" id="view-download">
-          <h1 class="page-title" data-i18n="nDownload">Tải bộ cài &amp; Dùng thử</h1>
-          <p class="page-sub" data-i18n-html="dlSub">Dùng thử miễn phí đầy đủ tính năng trong <strong>7 ngày</strong> (mở đủ cả 9 phím 1–9, Auto-Sort, Batch Rename, Dọn trùng). Không cần tạo tài khoản.</p>
-          <div class="grid-2">
-            <div class="card">
-              <div class="ico-box">⊞</div>
-              <h3>Windows (10 / 11 — 64-bit)</h3>
-              <p style="margin-bottom:14px;" data-i18n-html="dlWinDesc">Bản cài <code>KeySort_1.2.5_x64-setup.exe</code> / <code>.msi</code> (~3.6 MB), chạy hoàn toàn offline.</p>
-              <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                <a class="btn btn-primary btn-sm" id="dlWinExe" href="https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe" target="_blank" rel="noopener noreferrer" data-i18n="dlWinBtn">Tải bản .exe (Khuyên dùng)</a>
+          <h1 class="page-title" data-i18n="nDownload">Tải bộ cài</h1>
+          <p class="page-sub" data-i18n-html="dlSub">Dùng thử đủ tính năng trong <strong>7 ngày</strong> (cả 9 phím 1–9, Auto-Sort, Batch Rename, Dọn trùng). Không cần đăng ký tài khoản.</p>
+          <div class="dl-grid">
+            <div class="panel">
+              <div class="panel-head">
+                <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="8" height="7"/><rect x="13" y="4" width="8" height="7"/><rect x="3" y="13" width="8" height="7"/><rect x="13" y="13" width="8" height="7"/></svg>
+                <h2>Windows (10 / 11 — 64-bit)</h2>
+              </div>
+              <div class="dl-meta">KeySort_1.2.5_x64-setup.exe (2.66 MB) · .msi (3.61 MB)</div>
+              <p data-i18n="dlWinDesc">Chạy offline. Tải trực tiếp từ bản phát hành công khai trên GitHub.</p>
+              <div class="dl-actions">
+                <a class="btn btn-primary btn-sm" id="dlWinExe" href="https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe" target="_blank" rel="noopener noreferrer" data-i18n="dlWinBtn">Tải bản .exe</a>
                 <a class="btn btn-secondary btn-sm" id="dlWinMsi" href="https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64_en-US.msi" target="_blank" rel="noopener noreferrer" data-i18n="dlWinMsiBtn">Tải bản .msi</a>
               </div>
             </div>
-            <div class="card">
-              <div class="ico-box">🐧</div>
-              <h3 data-i18n="dlLinTitle">Linux (Ubuntu / Debian .deb)</h3>
-              <p style="margin-bottom:14px;" data-i18n-html="dlLinDesc">Gói <code>KeySort_1.2.5_amd64.deb</code> (~3.7 MB), đã tối ưu &amp; hardening.</p>
-              <a class="btn btn-secondary btn-sm" id="dlLinDeb" href="https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb" target="_blank" rel="noopener noreferrer" data-i18n="dlLinBtn">Tải bản .deb</a>
+
+            <div class="panel">
+              <div class="panel-head">
+                <svg class="ico ico-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 9 3 3-3 3"/><line x1="12" y1="15" x2="17" y2="15"/><rect x="3" y="4" width="18" height="16" rx="2"/></svg>
+                <h2 data-i18n="dlLinTitle">Linux (Ubuntu / Debian)</h2>
+              </div>
+              <div class="dl-meta">KeySort_1.2.5_amd64.deb (3.70 MB)</div>
+              <p data-i18n-html="dlLinDesc">Cài bằng <code>sudo dpkg -i KeySort_1.2.5_amd64.deb</code> trên Ubuntu/Debian 64-bit.</p>
+              <div class="dl-actions">
+                <a class="btn btn-secondary btn-sm" id="dlLinDeb" href="https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb" target="_blank" rel="noopener noreferrer" data-i18n="dlLinBtn">Tải bản .deb</a>
+              </div>
             </div>
           </div>
-          <div class="card" style="margin-top:16px;padding:16px 18px;border-color:rgba(245,158,11,0.32);background:rgba(245,158,11,0.06);">
-            <div style="font-weight:700;font-size:13.5px;margin-bottom:6px;color:var(--amber);" data-i18n="dlNoteTitle">ⓘ Lưu ý khi tải trên Windows (SmartScreen)</div>
-            <p style="font-size:13px;line-height:1.55;margin:0;" data-i18n-html="dlNoteBody">Do KeySort là ứng dụng độc lập chưa mua chứng chỉ ký số thương mại, trình duyệt Edge hoặc Windows có thể hiện cảnh báo tệp mới chưa phổ biến:<br />• <strong>Microsoft Edge:</strong> bấm mũi tên xuống <code>v</code> cạnh nút <strong>Delete</strong> → chọn <strong>Keep anyway</strong>.<br />• <strong>Windows Defender SmartScreen:</strong> bấm <strong>More info</strong> → chọn <strong>Run anyway</strong>.</p>
+
+          <div class="notice" role="note">
+            <div class="notice-title">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><line x1="12" y1="8" x2="12" y2="12"/><circle cx="12" cy="16" r="0.6" fill="currentColor"/></svg>
+              <span data-i18n="dlNoteTitle">Lưu ý khi tải trên Windows (SmartScreen)</span>
+            </div>
+            <p data-i18n-html="dlNoteBody">Bộ cài chưa ký chứng chỉ số thương mại nên Edge hoặc Windows Defender có thể hiện cảnh báo tệp mới:<br />1. <strong>Microsoft Edge:</strong> bấm mũi tên xuống <code>v</code> cạnh nút <strong>Delete</strong> → chọn <strong>Keep anyway</strong>.<br />2. <strong>Windows SmartScreen:</strong> bấm <strong>More info</strong> → chọn <strong>Run anyway</strong>.</p>
           </div>
         </section>
 
-        <!-- FULL COUNTRY SELECTOR -->
+        <!-- COUNTRY SELECTOR -->
         <section class="view" id="view-countries">
-          <h1 class="page-title" data-i18n="cTitle">Chọn quốc gia của bạn</h1>
-          <p class="page-sub" data-i18n="cSub">Chọn đúng quốc gia để chuyển sang phương thức thanh toán bản quyền trọn đời phù hợp (kích hoạt tối đa 3 thiết bị).</p>
-          <input type="text" class="search-box" id="countrySearch" data-i18n-placeholder="cSearch" placeholder="Tìm nhanh quốc gia… (ví dụ: Viet Nam, Japan, United States)" />
+          <h1 class="page-title" data-i18n="cTitle">Chọn quốc gia thanh toán</h1>
+          <p class="page-sub" data-i18n="cSub">Chọn Việt Nam để thanh toán qua MB Bank VietQR (100.000đ), hoặc chọn quốc gia khác để thanh toán quốc tế qua Gumroad ($19, dùng tối đa 3 thiết bị).</p>
+          <div class="search-wrap">
+            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
+            <label for="countrySearch" class="sr-only">Search countries</label>
+            <input type="search" class="search-box" id="countrySearch" data-i18n-placeholder="cSearch" placeholder="Tìm quốc gia (vd: Viet Nam, Japan, United States)" />
+          </div>
           <div class="country-grid" id="countryGrid"></div>
         </section>
 
-        <!-- VIETNAM CHECKOUT VIEW -->
+        <!-- VIETNAM CHECKOUT -->
         <section class="view" id="view-checkout-vn">
           <button type="button" class="back-link" data-view="countries" data-i18n="backCountries">← Chọn lại quốc gia</button>
           <div class="checkout-card">
-            <span class="eyebrow" data-i18n="vnBadge">🇻🇳 Việt Nam • MB Bank VietQR tự duyệt 24/7</span>
-            <h2 style="font-size:24px;font-weight:800;margin-bottom:6px;" data-i18n="vnTitle">KeySort Pro — Trọn đời (100.000đ)</h2>
-            <p style="font-size:13.5px;color:var(--muted);" data-i18n-html="vnSub">Nhập Gmail để hệ thống tự gửi mã key <code style="color:var(--amber);">KS-VN-...</code> ngay khi chuyển khoản hoàn tất (kích hoạt tối đa 3 thiết bị).</p>
-            <input type="email" id="vnEmail" class="vn-input" data-i18n-placeholder="vnEmailPh" placeholder="Nhập Gmail / Email nhận key tự động (bắt buộc)" required />
+            <div class="badge-line" data-i18n="vnBadge">Việt Nam · MB Bank VietQR 24/7</div>
+            <h2 data-i18n="vnTitle">KeySort Pro — Trọn đời (100.000đ)</h2>
+            <p style="font-size:13.5px;color:var(--text-secondary);" data-i18n-html="vnSub">Nhập Gmail để hệ thống tự gửi mã key <code style="font-family:var(--font-mono);color:#fde047;">KS-VN-...</code> ngay khi nhận chuyển khoản (tối đa 3 thiết bị).</p>
+            <label for="vnEmail" class="sr-only">Email</label>
+            <input type="email" id="vnEmail" class="vn-input" data-i18n-placeholder="vnEmailPh" placeholder="Gmail / Email nhận key tự động" required />
             <button type="button" class="btn btn-primary" id="btnCreateQr" style="width:100%;" data-i18n="vnBtnQr">Tạo mã QR MB Bank — 100.000đ</button>
-            <div id="vnMsg" style="display:none;margin-top:10px;padding:10px 12px;border-radius:10px;font-size:12.5px;font-weight:600;background:rgba(251,113,133,0.14);color:#fecdd3;border:1px solid rgba(251,113,133,0.35);text-align:center;"></div>
+            <div id="vnMsg" class="error-box" role="alert"></div>
             <div id="qrPanel" class="qr-wrap" style="display:none;">
               <img id="qrImg" alt="VietQR MB Bank 100.000đ" style="display:none;" />
               <div class="info-row"><span data-i18n="vnBank">Ngân hàng</span><strong>MB Bank (Napas 247)</strong></div>
-              <div class="info-row"><span data-i18n="vnAcc">Số tài khoản</span><span><strong>89718092006</strong><button type="button" class="copy-btn" data-copy="89718092006">Copy</button></span></div>
+              <div class="info-row"><span data-i18n="vnAcc">Số tài khoản</span><span><strong style="font-family:var(--font-mono);">89718092006</strong><button type="button" class="copy-btn" data-copy="89718092006">Copy</button></span></div>
               <div class="info-row"><span data-i18n="vnHolder">Chủ tài khoản</span><strong>NGUYEN DAI PHUC</strong></div>
               <div class="info-row"><span data-i18n="vnAmount">Số tiền</span><strong>100.000đ</strong></div>
-              <div class="info-row"><span data-i18n="vnMemo">Nội dung CK</span><span><strong id="orderCodeText">KS...</strong><button type="button" class="copy-btn" id="btnCopyCode">Copy</button></span></div>
-              <div id="orderStatus" class="status-pill" data-i18n="vnWait">Đang chờ hệ thống tự duyệt giao dịch…</div>
+              <div class="info-row"><span data-i18n="vnMemo">Nội dung CK</span><span><strong id="orderCodeText" style="font-family:var(--font-mono);">KS...</strong><button type="button" class="copy-btn" id="btnCopyCode">Copy</button></span></div>
+              <div id="orderStatus" class="status-pill" data-i18n="vnWait">Đang chờ xác nhận chuyển khoản…</div>
               <div id="issuedKeyBox" class="key-box" style="display:none;">
-                <div style="font-size:12.5px;color:#a7f3d0;" data-i18n="vnPaid">Thanh toán thành công! Key kích hoạt trọn đời của bạn:</div>
+                <div style="font-size:12.5px;color:#bbf7d0;" data-i18n="vnPaid">Đã thanh toán! Key kích hoạt của bạn:</div>
                 <code id="issuedKeyText">KS-VN-XXXX-XXXX-XXXX</code>
                 <button type="button" class="btn btn-primary btn-sm" id="btnCopyKey">Copy License Key</button>
               </div>
@@ -557,21 +714,21 @@
           </div>
         </section>
 
-        <!-- INTERNATIONAL CHECKOUT VIEW -->
+        <!-- INTERNATIONAL CHECKOUT -->
         <section class="view" id="view-checkout-intl">
-          <button type="button" class="back-link" data-view="countries" data-i18n="backCountries">← Chọn lại quốc gia</button>
+          <button type="button" class="back-link" data-view="countries" data-i18n="backCountries">← Change country</button>
           <div class="checkout-card">
-            <span class="eyebrow" id="intlCountryBadge">🌍 International License</span>
-            <h2 style="font-size:24px;font-weight:800;margin-bottom:8px;">KeySort Pro — Lifetime License</h2>
-            <div style="font-size:32px;font-weight:900;letter-spacing:-0.02em;color:var(--amber,#f59e0b);margin:6px 0 12px;">$19 <span style="font-size:14px;font-weight:600;color:var(--muted);">/ one-time lifetime</span></div>
-            <p style="font-size:14px;color:var(--muted);margin-bottom:18px;">
-              One-time lifetime activation for up to <strong>3 devices</strong>. Unlock all 9 shortcut slots, saved presets, 1-click duplicate cleanup, Auto-Sort, and Batch Rename permanently after your 7-day trial.
+            <div class="badge-line" id="intlCountryBadge">International License</div>
+            <h2>KeySort Pro — Lifetime</h2>
+            <div class="price-big">$19 <span>one-time · max 3 devices</span></div>
+            <p style="font-size:14px;color:var(--text-secondary);margin-bottom:18px;">
+              Unlocks shortcut slots 1–9, saved presets, duplicate cleanup, Auto-Sort, and Batch Rename permanently after your 7-day trial. PPP discounts apply automatically on Gumroad where available.
             </p>
-            <a class="btn btn-primary" href="https://phucster80.gumroad.com/l/keysort-pro" target="_blank" rel="noreferrer" style="width:100%;">
-              Continue to Checkout — $19 (Gumroad) →
+            <a class="btn btn-primary" href="https://phucster80.gumroad.com/l/keysort-pro" target="_blank" rel="noopener noreferrer" style="width:100%;">
+              Continue to Gumroad Checkout →
             </a>
-            <p style="margin-top:12px;font-size:12px;color:var(--muted-dim);text-align:center;">
-              Instant email key delivery • Secure international checkout
+            <p style="margin-top:12px;font-size:12px;color:var(--text-muted);text-align:center;">
+              License key delivered by email immediately after purchase.
             </p>
           </div>
         </section>
@@ -579,23 +736,37 @@
         <!-- FAQ -->
         <section class="view" id="view-faq">
           <h1 class="page-title" data-i18n="nFaq">Câu hỏi thường gặp</h1>
-          <details open><summary data-i18n="q1">KeySort có tải ảnh lên mạng không?</summary><p data-i18n="a1">Không. Toàn bộ quá trình quét, băm tìm ảnh trùng, xem trước và di chuyển file chạy 100% offline trên máy của bạn.</p></details>
-          <details><summary data-i18n="q2">Có sợ xóa mất vĩnh viễn ảnh gốc không?</summary><p data-i18n="a2">Không. KeySort chỉ chuyển file sang thư mục bạn chọn hoặc đưa bản trùng vào Thùng rác hệ thống, kèm Undo/Redo.</p></details>
-          <details><summary data-i18n="q3">1 key dùng được cho bao nhiêu thiết bị?</summary><p data-i18n="a3">Tối đa 3 thiết bị cho mỗi bản quyền trọn đời.</p></details>
-          <details><summary data-i18n="q4">Khách Việt Nam chuyển khoản xong bao lâu nhận key?</summary><p data-i18n="a4">Ngay lập tức — SePay + MB Bank tự duyệt 24/7, hiện key ngay trên màn hình và gửi bản sao lưu về Gmail bạn nhập.</p></details>
+          <div class="faq-list">
+            <details open>
+              <summary data-i18n="q1">KeySort có tải ảnh lên mạng không?</summary>
+              <p data-i18n="a1">Không. Quét thư mục, băm tìm ảnh trùng, xem trước và di chuyển file đều chạy 100% offline trên máy của bạn.</p>
+            </details>
+            <details>
+              <summary data-i18n="q2">Có sợ xoá nhầm mất vĩnh viễn ảnh gốc không?</summary>
+              <p data-i18n="a2">Không. KeySort chỉ chuyển file vào thư mục bạn chọn hoặc đưa bản trùng vào Thùng rác hệ thống, kèm Undo/Redo.</p>
+            </details>
+            <details>
+              <summary data-i18n="q3">1 key dùng được cho bao nhiêu máy?</summary>
+              <p data-i18n="a3">Tối đa 3 thiết bị cho mỗi key bản quyền trọn đời.</p>
+            </details>
+            <details>
+              <summary data-i18n="q4">Chuyển khoản VietQR xong bao lâu có key?</summary>
+              <p data-i18n="a4">Trong vài giây. SePay + MB Bank tự duyệt 24/7, hiện key trực tiếp trên màn hình và gửi bản sao về Gmail bạn nhập.</p>
+            </details>
+          </div>
         </section>
 
         <!-- SUPPORT -->
         <section class="view" id="view-support">
           <h1 class="page-title" data-i18n="nSupport">Liên hệ hỗ trợ</h1>
-          <p class="page-sub" data-i18n="supSub">Cần hỗ trợ cài đặt, chuyển đổi thiết bị, cấp lại key hoặc báo lỗi? Nhắn trực tiếp qua các kênh bên dưới:</p>
-          <div class="card" style="max-width:640px;">
-            <h3 data-i18n="supCardTitle">Hỗ trợ trực tiếp — Nguyễn Đại Phúc</h3>
-            <p data-i18n="supCardDesc">Phản hồi nhanh qua Zalo, Facebook hoặc Email.</p>
+          <p class="page-sub" data-i18n="supSub">Cần hỗ trợ cài đặt, chuyển thiết bị, cấp lại key hoặc báo lỗi, bạn nhắn trực tiếp qua các kênh bên dưới.</p>
+          <div class="panel" style="max-width:600px;">
+            <h2 style="font-size:16px;font-weight:600;margin-bottom:6px;" data-i18n="supCardTitle">Nguyễn Đại Phúc</h2>
+            <p style="margin-bottom:0;" data-i18n="supCardDesc">Hỗ trợ trực tiếp qua Zalo, Facebook hoặc Email.</p>
             <div class="sup-row">
-              <a class="sup-btn sup-zalo" href="https://zalo.me/0974572731" target="_blank" rel="noreferrer">Zalo: 0974572731</a>
-              <a class="sup-btn sup-fb" href="https://www.facebook.com/share/1CPWpViPxr/?mibextid=wwXIfr" target="_blank" rel="noreferrer">Facebook: Nguyễn Đại Phúc</a>
-              <a class="sup-btn sup-mail" href="mailto:nguyendaiphuc04@gmail.com">nguyendaiphuc04@gmail.com</a>
+              <a class="btn btn-primary btn-sm" href="https://zalo.me/0974572731" target="_blank" rel="noopener noreferrer">Zalo: 0974572731</a>
+              <a class="btn btn-secondary btn-sm" href="https://www.facebook.com/share/1CPWpViPxr/?mibextid=wwXIfr" target="_blank" rel="noopener noreferrer">Facebook</a>
+              <a class="btn btn-secondary btn-sm" href="mailto:nguyendaiphuc04@gmail.com">nguyendaiphuc04@gmail.com</a>
             </div>
           </div>
         </section>
@@ -604,83 +775,108 @@
 
     <script>
       const WORKER_URL = "https://keysort-security-relay.daiphuc-keysort.workers.dev";
+      const DOWNLOAD_URLS = {
+        winExe: "https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe",
+        winMsi: "https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64_en-US.msi",
+        linuxDeb: "https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb",
+      };
+
       const COUNTRIES = [
-        ["VN", "🇻🇳", "Việt Nam", "VietQR MB Bank"],
-        ["US", "🇺🇸", "United States", "Gumroad Checkout"],
-        ["GB", "🇬🇧", "United Kingdom", "Gumroad Checkout"],
-        ["CA", "🇨🇦", "Canada", "Gumroad Checkout"],
-        ["AU", "🇦🇺", "Australia", "Gumroad Checkout"],
-        ["NZ", "🇳🇿", "New Zealand", "Gumroad Checkout"],
-        ["JP", "🇯🇵", "Japan (日本)", "Gumroad Checkout"],
-        ["KR", "🇰🇷", "South Korea (한국)", "Gumroad Checkout"],
-        ["SG", "🇸🇬", "Singapore", "Gumroad Checkout"],
-        ["TH", "🇹🇭", "Thailand (ไทย)", "Gumroad Checkout"],
-        ["ID", "🇮🇩", "Indonesia", "Gumroad Checkout"],
-        ["MY", "🇲🇾", "Malaysia", "Gumroad Checkout"],
-        ["PH", "🇵🇭", "Philippines", "Gumroad Checkout"],
-        ["TW", "🇹🇼", "Taiwan (台灣)", "Gumroad Checkout"],
-        ["HK", "🇭🇰", "Hong Kong", "Gumroad Checkout"],
-        ["CN", "🇨🇳", "China (中国)", "Gumroad Checkout"],
-        ["IN", "🇮🇳", "India", "Gumroad Checkout"],
-        ["DE", "🇩🇪", "Germany", "Gumroad Checkout"],
-        ["FR", "🇫🇷", "France", "Gumroad Checkout"],
-        ["IT", "🇮🇹", "Italy", "Gumroad Checkout"],
-        ["ES", "🇪🇸", "Spain", "Gumroad Checkout"],
-        ["PT", "🇵🇹", "Portugal", "Gumroad Checkout"],
-        ["NL", "🇳🇱", "Netherlands", "Gumroad Checkout"],
-        ["BE", "🇧🇪", "Belgium", "Gumroad Checkout"],
-        ["CH", "🇨🇭", "Switzerland", "Gumroad Checkout"],
-        ["AT", "🇦🇹", "Austria", "Gumroad Checkout"],
-        ["SE", "🇸🇪", "Sweden", "Gumroad Checkout"],
-        ["NO", "🇳🇴", "Norway", "Gumroad Checkout"],
-        ["DK", "🇩🇰", "Denmark", "Gumroad Checkout"],
-        ["FI", "🇫🇮", "Finland", "Gumroad Checkout"],
-        ["PL", "🇵🇱", "Poland", "Gumroad Checkout"],
-        ["CZ", "🇨🇿", "Czechia", "Gumroad Checkout"],
-        ["IE", "🇮🇪", "Ireland", "Gumroad Checkout"],
-        ["GR", "🇬🇷", "Greece", "Gumroad Checkout"],
-        ["TR", "🇹🇷", "Turkey", "Gumroad Checkout"],
-        ["BR", "🇧🇷", "Brazil", "Gumroad Checkout"],
-        ["MX", "🇲🇽", "Mexico", "Gumroad Checkout"],
-        ["AR", "🇦🇷", "Argentina", "Gumroad Checkout"],
-        ["CL", "🇨🇱", "Chile", "Gumroad Checkout"],
-        ["CO", "🇨🇴", "Colombia", "Gumroad Checkout"],
-        ["AE", "🇦🇪", "United Arab Emirates", "Gumroad Checkout"],
-        ["SA", "🇸🇦", "Saudi Arabia", "Gumroad Checkout"],
-        ["IL", "🇮🇱", "Israel", "Gumroad Checkout"],
-        ["ZA", "🇿🇦", "South Africa", "Gumroad Checkout"],
-        ["EG", "🇪🇬", "Egypt", "Gumroad Checkout"],
-        ["NG", "🇳🇬", "Nigeria", "Gumroad Checkout"],
-        ["OTHER", "🌐", "Other Country", "Gumroad Checkout"],
+        ["VN", "🇻🇳", "Việt Nam", "VietQR MB Bank · 100.000đ"],
+        ["US", "🇺🇸", "United States", "Gumroad · $19"],
+        ["GB", "🇬🇧", "United Kingdom", "Gumroad · $19"],
+        ["CA", "🇨🇦", "Canada", "Gumroad · $19"],
+        ["AU", "🇦🇺", "Australia", "Gumroad · $19"],
+        ["NZ", "🇳🇿", "New Zealand", "Gumroad · $19"],
+        ["JP", "🇯🇵", "Japan", "Gumroad · $19"],
+        ["KR", "🇰🇷", "South Korea", "Gumroad · $19"],
+        ["SG", "🇸🇬", "Singapore", "Gumroad · $19"],
+        ["TH", "🇹🇭", "Thailand", "Gumroad · PPP"],
+        ["ID", "🇮🇩", "Indonesia", "Gumroad · PPP"],
+        ["MY", "🇲🇾", "Malaysia", "Gumroad · PPP"],
+        ["PH", "🇵🇭", "Philippines", "Gumroad · PPP"],
+        ["TW", "🇹🇼", "Taiwan", "Gumroad · $19"],
+        ["HK", "🇭🇰", "Hong Kong", "Gumroad · $19"],
+        ["CN", "🇨🇳", "China", "Gumroad · PPP"],
+        ["IN", "🇮🇳", "India", "Gumroad · PPP"],
+        ["DE", "🇩🇪", "Germany", "Gumroad · $19"],
+        ["FR", "🇫🇷", "France", "Gumroad · $19"],
+        ["IT", "🇮🇹", "Italy", "Gumroad · $19"],
+        ["ES", "🇪🇸", "Spain", "Gumroad · $19"],
+        ["PT", "🇵🇹", "Portugal", "Gumroad · $19"],
+        ["NL", "🇳🇱", "Netherlands", "Gumroad · $19"],
+        ["BE", "🇧🇪", "Belgium", "Gumroad · $19"],
+        ["CH", "🇨🇭", "Switzerland", "Gumroad · $19"],
+        ["AT", "🇦🇹", "Austria", "Gumroad · $19"],
+        ["SE", "🇸🇪", "Sweden", "Gumroad · $19"],
+        ["NO", "🇳🇴", "Norway", "Gumroad · $19"],
+        ["DK", "🇩🇰", "Denmark", "Gumroad · $19"],
+        ["FI", "🇫🇮", "Finland", "Gumroad · $19"],
+        ["PL", "🇵🇱", "Poland", "Gumroad · PPP"],
+        ["CZ", "🇨🇿", "Czechia", "Gumroad · PPP"],
+        ["IE", "🇮🇪", "Ireland", "Gumroad · $19"],
+        ["GR", "🇬🇷", "Greece", "Gumroad · $19"],
+        ["TR", "🇹🇷", "Turkey", "Gumroad · PPP"],
+        ["BR", "🇧🇷", "Brazil", "Gumroad · PPP"],
+        ["MX", "🇲🇽", "Mexico", "Gumroad · PPP"],
+        ["AR", "🇦🇷", "Argentina", "Gumroad · PPP"],
+        ["CL", "🇨🇱", "Chile", "Gumroad · PPP"],
+        ["CO", "🇨🇴", "Colombia", "Gumroad · PPP"],
+        ["AE", "🇦🇪", "United Arab Emirates", "Gumroad · $19"],
+        ["SA", "🇸🇦", "Saudi Arabia", "Gumroad · $19"],
+        ["IL", "🇮🇱", "Israel", "Gumroad · $19"],
+        ["ZA", "🇿🇦", "South Africa", "Gumroad · PPP"],
+        ["EG", "🇪🇬", "Egypt", "Gumroad · PPP"],
+        ["NG", "🇳🇬", "Nigeria", "Gumroad · PPP"],
+        ["OTHER", "🌐", "Other Country", "Gumroad · $19"],
       ];
+
+      const setHref = (id, url) => { const el = document.getElementById(id); if (el && url) el.href = url; };
+      setHref("dlWinExe", DOWNLOAD_URLS.winExe);
+      setHref("dlWinMsi", DOWNLOAD_URLS.winMsi);
+      setHref("dlLinDeb", DOWNLOAD_URLS.linuxDeb);
 
       let detectedCountry = "VN";
       let currentLang = "vi";
       let pollTimer = null;
       let currentCode = "";
 
+      const VALID_VIEWS = new Set(["home", "features", "download", "countries", "checkout-vn", "checkout-intl", "faq", "support"]);
       const sidebar = document.getElementById("sidebar");
       const backdrop = document.getElementById("backdrop");
+      const menuBtn = document.getElementById("menuBtn");
 
       function closeMobileMenu() {
         sidebar.classList.remove("open");
         backdrop.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
       }
-      document.getElementById("menuBtn").addEventListener("click", () => {
-        sidebar.classList.toggle("open");
-        backdrop.classList.toggle("open");
+      menuBtn.addEventListener("click", () => {
+        const open = sidebar.classList.toggle("open");
+        backdrop.classList.toggle("open", open);
+        menuBtn.setAttribute("aria-expanded", String(open));
       });
       backdrop.addEventListener("click", closeMobileMenu);
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMobileMenu();
+      });
 
-      function showView(viewName) {
+      function showView(viewName, updateHash = true) {
+        const name = VALID_VIEWS.has(viewName) ? viewName : "home";
         document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-        const target = document.getElementById(`view-${viewName}`);
+        const target = document.getElementById(`view-${name}`);
         if (target) target.classList.add("active");
         document.querySelectorAll(".nav-item").forEach((btn) => {
-          btn.classList.toggle("active", btn.dataset.view === viewName || (viewName.startsWith("checkout-") && btn.dataset.view === "countries"));
+          const active = btn.dataset.view === name || (name.startsWith("checkout-") && btn.dataset.view === "countries");
+          btn.classList.toggle("active", active);
+          if (active) btn.setAttribute("aria-current", "page");
+          else btn.removeAttribute("aria-current");
         });
+        if (updateHash && window.location.hash !== `#${name}`) {
+          history.replaceState(null, "", `#${name}`);
+        }
         closeMobileMenu();
-        window.scrollTo({ top: 0, behavior: "smooth" });
+        window.scrollTo({ top: 0, behavior: "auto" });
       }
 
       document.querySelectorAll("[data-view]").forEach((el) => {
@@ -690,20 +886,30 @@
         });
       });
 
+      function syncFromHash() {
+        const raw = window.location.hash.replace(/^#/, "").trim();
+        if (raw && VALID_VIEWS.has(raw)) showView(raw, false);
+      }
+      window.addEventListener("hashchange", syncFromHash);
+
       function renderCountries(filter = "") {
         const q = filter.trim().toLowerCase();
         const grid = document.getElementById("countryGrid");
         const list = COUNTRIES.filter(([code, , name]) =>
           !q || name.toLowerCase().includes(q) || code.toLowerCase().includes(q)
         );
+        if (!list.length) {
+          grid.innerHTML = `<div class="empty-state">${currentLang === "en" ? "No matching country. Choose Other Country or clear search." : "Không tìm thấy quốc gia phù hợp. Hãy xoá từ khoá hoặc chọn Other Country."}</div>`;
+          return;
+        }
         grid.innerHTML = list
           .map(
             ([code, flag, name, sub]) => `
             <button type="button" class="country-card ${code === detectedCountry ? "detected" : ""}" data-code="${code}" data-name="${name}" data-flag="${flag}">
-              <span class="flag">${flag}</span>
+              <span class="flag" aria-hidden="true">${flag}</span>
               <span>
                 <span class="c-name">${name}</span>
-                <span class="c-sub">${code === detectedCountry ? (currentLang === "en" ? "✓ Detected • " : "✓ Đã nhận diện • ") : ""}${sub}</span>
+                <span class="c-sub">${code === detectedCountry ? (currentLang === "en" ? "Detected · " : "Đã nhận diện · ") : ""}${sub}</span>
               </span>
             </button>`
           )
@@ -714,7 +920,7 @@
             if (btn.dataset.code === "VN") {
               showView("checkout-vn");
             } else {
-              document.getElementById("intlCountryBadge").textContent = `${btn.dataset.flag} ${btn.dataset.name} • International License`;
+              document.getElementById("intlCountryBadge").textContent = `${btn.dataset.flag} ${btn.dataset.name} · International License`;
               showView("checkout-intl");
             }
           });
@@ -723,109 +929,108 @@
 
       document.getElementById("countrySearch").addEventListener("input", (e) => renderCountries(e.target.value));
 
-      // Central download URL config (update once public release / R2 links are live)
-      const DOWNLOAD_URLS = {
-        winExe: "https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64-setup.exe",
-        winMsi: "https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_x64_en-US.msi",
-        linuxDeb: "https://github.com/Daiphuc17408/keysort-releases/releases/download/v1.2.5/KeySort_1.2.5_amd64.deb",
-      };
-      const setHref = (id, url) => { const el = document.getElementById(id); if (el && url) el.href = url; };
-      setHref("dlWinExe", DOWNLOAD_URLS.winExe);
-      setHref("dlWinMsi", DOWNLOAD_URLS.winMsi);
-      setHref("dlLinDeb", DOWNLOAD_URLS.linuxDeb);
-
-      // Simple VI/EN toggle for main UI chrome
       const I18N = {
         vi: {
-          gIntro: "Giới thiệu", gBuy: "Bản quyền & Quốc gia", gSupport: "Trợ giúp",
-          nHome: "Trang chủ", nFeatures: "Tính năng", nDownload: "Tải bộ cài & Dùng thử",
-          nCountries: "Chọn quốc gia mua key", nFaq: "Câu hỏi thường gặp", nSupport: "Liên hệ hỗ trợ",
-          topBuyBtn: "Mua bản quyền", heroPill: "● Viết bằng Rust • File cài siêu nhẹ 3.7 MB • 100% Offline",
-          heroTitle: 'Phân loại 1.000 ảnh &amp; video<br /><span class="accent">trong vài phút bằng phím 1–9</span>',
-          heroSub: "Ngừng kéo thả thủ công hoặc trả phí cloud hàng tháng. Xem trước tức thì, so sánh song song (C), dọn ảnh trùng 1 click và tự sắp xếp thư mục theo ngày — hoàn tác an toàn tuyệt đối.",
-          heroBuy: "Chọn quốc gia & Mua bản quyền", heroTry: "Dùng thử 7 ngày miễn phí",
-          featSub: "Đủ công cụ dọn kho ảnh trong 1 ứng dụng offline nhẹ tênh, không thu thập dữ liệu.",
-          f1t: "Phím 1–9 siêu nhanh", f1d: "Gán tối đa 9 thư mục đích, lưu Preset dùng lại và tự chặn chọn nhầm thư mục nguồn/code.",
-          f2t: "So sánh song song (C)", f2d: "Đặt ảnh hiện tại cạnh ảnh kế tiếp, zoom 400%, xoay ảnh và xem độ phân giải gốc.",
-          f3t: "Dọn ảnh trùng 1 click", f3d: "Băm nội dung 3 bước tìm chính xác file dư thừa, giữ bản cũ nhất và đưa bản sao vào Thùng rác.",
-          f4t: "Auto-Sort & Batch Rename", f4d: "Chia thư mục theo Năm/Tháng (YYYY/MM), Ảnh/Video hoặc đổi tên theo Prefix kèm Hoàn tác hàng loạt.",
-          dlSub: "Dùng thử miễn phí đầy đủ tính năng trong <strong>7 ngày</strong> (mở đủ cả 9 phím 1–9, Auto-Sort, Batch Rename, Dọn trùng). Không cần tạo tài khoản.",
-          dlWinDesc: "Bản cài <code>KeySort_1.2.5_x64-setup.exe</code> / <code>.msi</code> (~3.6 MB), chạy hoàn toàn offline.",
-          dlWinBtn: "Tải bản .exe (Khuyên dùng)",
-          dlWinMsiBtn: "Tải bản .msi",
-          dlLinTitle: "Linux (Ubuntu / Debian .deb)",
-          dlLinDesc: "Gói <code>KeySort_1.2.5_amd64.deb</code> (~3.7 MB), đã tối ưu &amp; hardening.",
+          gIntro: "Sản phẩm", gBuy: "Bản quyền", gSupport: "Trợ giúp",
+          nHome: "Trang chủ", nFeatures: "Tính năng", nDownload: "Tải bộ cài",
+          nCountries: "Chọn quốc gia", nFaq: "Câu hỏi thường gặp", nSupport: "Liên hệ hỗ trợ",
+          topBuyBtn: "Mua bản quyền", specTrial: "Dùng thử 7 ngày",
+          heroTitle: "Phân loại 1.000 ảnh & video bằng phím 1–9",
+          heroSub: "Chạy hoàn toàn trên máy Windows và Linux, không tải file lên cloud. Xem trước tức thì, so sánh 2 ảnh cạnh nhau bằng phím C, dọn file trùng 1 click và đổi tên hàng loạt có hoàn tác.",
+          heroDownload: "Tải dùng thử 7 ngày", heroBuy: "Chọn quốc gia & Mua key",
+          featSub: "Các công cụ chính để dọn thư mục ảnh và video local mà không cần tài khoản hay kết nối mạng.",
+          f1t: "Phím tắt 1–9 & Preset",
+          f1d: "Gán tối đa 9 thư mục đích, lưu Preset để dùng lại giữa nhiều buổi chụp và tự chặn chọn nhầm thư mục nguồn hoặc thư mục code.",
+          f2t: "So sánh song song (phím C)",
+          f2d: "Đặt ảnh hiện tại cạnh ảnh kế tiếp, zoom 100–400%, xoay ảnh bằng phím R và xem độ phân giải gốc để lọc nhanh ảnh chụp liên tiếp.",
+          f3t: "Dọn file trùng nội dung",
+          f3d: "Băm nội dung 3 bước để phát hiện bản sao chính xác, giữ lại bản gốc cũ nhất và đưa bản dư vào Thùng rác hệ thống.",
+          f4t: "Auto-Sort & Batch Rename",
+          f4d: "Chia thư mục theo Năm/Tháng (YYYY/MM) hoặc Ảnh/Video, đổi tên hàng loạt theo Prefix, có xem trước kế hoạch và Undo/Redo.",
+          dlSub: "Dùng thử đủ tính năng trong <strong>7 ngày</strong> (cả 9 phím 1–9, Auto-Sort, Batch Rename, Dọn trùng). Không cần đăng ký tài khoản.",
+          dlWinDesc: "Chạy offline. Tải trực tiếp từ bản phát hành công khai trên GitHub.",
+          dlWinBtn: "Tải bản .exe", dlWinMsiBtn: "Tải bản .msi",
+          dlLinTitle: "Linux (Ubuntu / Debian)",
+          dlLinDesc: "Cài bằng <code>sudo dpkg -i KeySort_1.2.5_amd64.deb</code> trên Ubuntu/Debian 64-bit.",
           dlLinBtn: "Tải bản .deb",
-          dlNoteTitle: "ⓘ Lưu ý khi tải trên Windows (SmartScreen)",
-          dlNoteBody: "Do KeySort là ứng dụng độc lập chưa mua chứng chỉ ký số thương mại, trình duyệt Edge hoặc Windows có thể hiện cảnh báo tệp mới chưa phổ biến:<br />• <strong>Microsoft Edge:</strong> bấm mũi tên xuống <code>v</code> cạnh nút <strong>Delete</strong> → chọn <strong>Keep anyway</strong>.<br />• <strong>Windows Defender SmartScreen:</strong> bấm <strong>More info</strong> → chọn <strong>Run anyway</strong>.",
-          cTitle: "Chọn quốc gia của bạn",
-          cSub: "Chọn đúng quốc gia để chuyển sang phương thức thanh toán bản quyền trọn đời phù hợp (kích hoạt tối đa 3 thiết bị).",
-          cSearch: "Tìm nhanh quốc gia… (ví dụ: Viet Nam, Japan, United States)",
+          dlNoteTitle: "Lưu ý khi tải trên Windows (SmartScreen)",
+          dlNoteBody: "Bộ cài chưa ký chứng chỉ số thương mại nên Edge hoặc Windows Defender có thể hiện cảnh báo tệp mới:<br />1. <strong>Microsoft Edge:</strong> bấm mũi tên xuống <code>v</code> cạnh nút <strong>Delete</strong> → chọn <strong>Keep anyway</strong>.<br />2. <strong>Windows SmartScreen:</strong> bấm <strong>More info</strong> → chọn <strong>Run anyway</strong>.",
+          cTitle: "Chọn quốc gia thanh toán",
+          cSub: "Chọn Việt Nam để thanh toán qua MB Bank VietQR (100.000đ), hoặc chọn quốc gia khác để thanh toán quốc tế qua Gumroad ($19, dùng tối đa 3 thiết bị).",
+          cSearch: "Tìm quốc gia (vd: Viet Nam, Japan, United States)",
           backCountries: "← Chọn lại quốc gia",
-          vnBadge: "🇻🇳 Việt Nam • MB Bank VietQR tự duyệt 24/7",
+          vnBadge: "Việt Nam · MB Bank VietQR 24/7",
           vnTitle: "KeySort Pro — Trọn đời (100.000đ)",
-          vnSub: 'Nhập Gmail để hệ thống tự gửi mã key <code style="color:var(--amber);">KS-VN-...</code> ngay khi chuyển khoản hoàn tất (kích hoạt tối đa 3 thiết bị).',
-          vnEmailPh: "Nhập Gmail / Email nhận key tự động (bắt buộc)",
+          vnSub: 'Nhập Gmail để hệ thống tự gửi mã key <code style="font-family:var(--font-mono);color:#fde047;">KS-VN-...</code> ngay khi nhận chuyển khoản (tối đa 3 thiết bị).',
+          vnEmailPh: "Gmail / Email nhận key tự động",
           vnBtnQr: "Tạo mã QR MB Bank — 100.000đ",
           vnBank: "Ngân hàng", vnAcc: "Số tài khoản", vnHolder: "Chủ tài khoản", vnAmount: "Số tiền", vnMemo: "Nội dung CK",
-          vnWait: "Đang chờ hệ thống tự duyệt giao dịch…",
-          vnPaid: "Thanh toán thành công! Key kích hoạt trọn đời của bạn:",
-          q1: "KeySort có tải ảnh lên mạng không?", a1: "Không. Toàn bộ quá trình quét, băm tìm ảnh trùng, xem trước và di chuyển file chạy 100% offline trên máy của bạn.",
-          q2: "Có sợ xóa mất vĩnh viễn ảnh gốc không?", a2: "Không. KeySort chỉ chuyển file sang thư mục bạn chọn hoặc đưa bản trùng vào Thùng rác hệ thống, kèm Undo/Redo.",
-          q3: "1 key dùng được cho bao nhiêu thiết bị?", a3: "Tối đa 3 thiết bị cho mỗi bản quyền trọn đời.",
-          q4: "Khách Việt Nam chuyển khoản xong bao lâu nhận key?", a4: "Ngay lập tức — SePay + MB Bank tự duyệt 24/7, hiện key ngay trên màn hình và gửi bản sao lưu về Gmail bạn nhập.",
-          supSub: "Cần hỗ trợ cài đặt, chuyển đổi thiết bị, cấp lại key hoặc báo lỗi? Nhắn trực tiếp qua các kênh bên dưới:",
-          supCardTitle: "Hỗ trợ trực tiếp — Nguyễn Đại Phúc",
-          supCardDesc: "Phản hồi nhanh qua Zalo, Facebook hoặc Email.",
+          vnWait: "Đang chờ xác nhận chuyển khoản…",
+          vnPaid: "Đã thanh toán! Key kích hoạt của bạn:",
+          q1: "KeySort có tải ảnh lên mạng không?", a1: "Không. Quét thư mục, băm tìm ảnh trùng, xem trước và di chuyển file đều chạy 100% offline trên máy của bạn.",
+          q2: "Có sợ xoá nhầm mất vĩnh viễn ảnh gốc không?", a2: "Không. KeySort chỉ chuyển file vào thư mục bạn chọn hoặc đưa bản trùng vào Thùng rác hệ thống, kèm Undo/Redo.",
+          q3: "1 key dùng được cho bao nhiêu máy?", a3: "Tối đa 3 thiết bị cho mỗi key bản quyền trọn đời.",
+          q4: "Chuyển khoản VietQR xong bao lâu có key?", a4: "Trong vài giây. SePay + MB Bank tự duyệt 24/7, hiện key trực tiếp trên màn hình và gửi bản sao về Gmail bạn nhập.",
+          supSub: "Cần hỗ trợ cài đặt, chuyển thiết bị, cấp lại key hoặc báo lỗi, bạn nhắn trực tiếp qua các kênh bên dưới.",
+          supCardTitle: "Nguyễn Đại Phúc",
+          supCardDesc: "Hỗ trợ trực tiếp qua Zalo, Facebook hoặc Email.",
         },
         en: {
-          gIntro: "Overview", gBuy: "License & Country", gSupport: "Help",
-          nHome: "Home", nFeatures: "Features", nDownload: "Download & Free Trial",
-          nCountries: "Select Country to Buy", nFaq: "FAQ", nSupport: "Contact Support",
-          topBuyBtn: "Get License", heroPill: "● Built in Rust • Tiny 3.7 MB installer • 100% Offline",
-          heroTitle: 'Sort 1,000 Photos &amp; Videos<br /><span class="accent">in Minutes with Keys 1–9</span>',
-          heroSub: "Stop dragging files one by one or paying monthly cloud fees. Preview instantly, compare burst shots side-by-side (C), clean duplicates in 1 click, and auto-sort by date with full Undo.",
-          heroBuy: "Select Country & Buy License", heroTry: "Start 7-Day Free Trial",
-          featSub: "Everything you need to clean a messy archive in one fast, private offline desktop app.",
-          f1t: "Blazing Keys 1–9", f1d: "Bind up to 9 destination folders, save reusable presets, and block accidental source/code folders.",
-          f2t: "Side-by-Side Compare (C)", f2d: "Place the current shot next to the next one, zoom to 400%, rotate, and inspect native resolution.",
-          f3t: "1-Click Duplicate Cleanup", f3d: "3-stage content hashing finds exact duplicates, keeps the oldest original, and moves copies to Trash.",
-          f4t: "Auto-Sort & Batch Rename", f4d: "Organize into Year/Month (YYYY/MM) or Media Type folders, or batch rename with Prefix and full Undo.",
-          dlSub: "Try every feature free for <strong>7 days</strong> (all 9 keys, Auto-Sort, Batch Rename, Duplicate Cleanup). No account required.",
-          dlWinDesc: "Lightweight <code>KeySort_1.2.5_x64-setup.exe</code> / <code>.msi</code> (~3.6 MB), runs 100% offline.",
-          dlWinBtn: "Download .exe (Recommended)",
-          dlWinMsiBtn: "Download .msi",
-          dlLinTitle: "Linux (Ubuntu / Debian .deb)",
-          dlLinDesc: "Hardened <code>KeySort_1.2.5_amd64.deb</code> package (~3.7 MB).",
+          gIntro: "Product", gBuy: "License", gSupport: "Help",
+          nHome: "Home", nFeatures: "Features", nDownload: "Download",
+          nCountries: "Select country", nFaq: "FAQ", nSupport: "Support",
+          topBuyBtn: "Get license", specTrial: "7-day free trial",
+          heroTitle: "Sort 1,000 photos & videos with keys 1–9",
+          heroSub: "Runs locally on Windows and Linux with no cloud uploads. Preview instantly, compare adjacent shots with C, remove exact duplicates, and batch rename with Undo/Redo.",
+          heroDownload: "Download 7-day trial", heroBuy: "Select country & buy",
+          featSub: "Core tools for organizing local photo and video folders without an account or internet connection.",
+          f1t: "Keys 1–9 & saved presets",
+          f1d: "Assign up to 9 destination folders, reuse presets across shoots, and block accidental source or code folders.",
+          f2t: "Side-by-side compare (C)",
+          f2d: "Place the current shot next to the next file, zoom 100–400%, rotate with R, and inspect native dimensions.",
+          f3t: "Exact duplicate cleaner",
+          f3d: "3-stage content hashing identifies exact copies, preserves the oldest original, and moves duplicates to system Trash.",
+          f4t: "Auto-Sort & Batch Rename",
+          f4d: "Organize into YYYY/MM or photo/video folders, batch rename with a prefix, preview the plan, and undo when needed.",
+          dlSub: "Try every feature free for <strong>7 days</strong> (keys 1–9, Auto-Sort, Batch Rename, Duplicate Cleaner). No account needed.",
+          dlWinDesc: "Runs offline. Download directly from the public GitHub release.",
+          dlWinBtn: "Download .exe", dlWinMsiBtn: "Download .msi",
+          dlLinTitle: "Linux (Ubuntu / Debian)",
+          dlLinDesc: "Install with <code>sudo dpkg -i KeySort_1.2.5_amd64.deb</code> on 64-bit Ubuntu/Debian.",
           dlLinBtn: "Download .deb",
-          dlNoteTitle: "ⓘ Windows SmartScreen note",
-          dlNoteBody: "Because KeySort is an indie app without a commercial code-signing certificate yet, Edge or Windows may show a standard unrecognized-app warning:<br />• <strong>Microsoft Edge:</strong> click the down arrow <code>v</code> next to <strong>Delete</strong> → choose <strong>Keep anyway</strong>.<br />• <strong>Windows Defender SmartScreen:</strong> click <strong>More info</strong> → choose <strong>Run anyway</strong>.",
+          dlNoteTitle: "Windows SmartScreen note",
+          dlNoteBody: "Because the binary is not signed with a commercial certificate yet, Edge or Windows Defender may show a prompt:<br />1. <strong>Microsoft Edge:</strong> click the down arrow <code>v</code> next to <strong>Delete</strong> → choose <strong>Keep anyway</strong>.<br />2. <strong>Windows SmartScreen:</strong> click <strong>More info</strong> → choose <strong>Run anyway</strong>.",
           cTitle: "Select your country",
-          cSub: "Choose your country to open the matching lifetime license checkout (activates on up to 3 devices).",
-          cSearch: "Search countries… (e.g. United States, Japan, Viet Nam)",
+          cSub: "Pick Vietnam for MB Bank VietQR (100,000 VND), or any other country for international checkout on Gumroad ($19, up to 3 devices).",
+          cSearch: "Search countries (e.g. United States, Japan, Viet Nam)",
           backCountries: "← Change country",
-          vnBadge: "🇻🇳 Vietnam • Auto-Approved MB Bank VietQR 24/7",
+          vnBadge: "Vietnam · MB Bank VietQR 24/7",
           vnTitle: "KeySort Pro — Lifetime (100,000 VND)",
-          vnSub: 'Enter your Gmail to receive your <code style="color:var(--amber);">KS-VN-...</code> license key automatically right after bank transfer (up to 3 devices).',
-          vnEmailPh: "Enter Gmail / Email for automatic key delivery (required)",
+          vnSub: 'Enter your Gmail to receive your <code style="font-family:var(--font-mono);color:#fde047;">KS-VN-...</code> key after transfer (up to 3 devices).',
+          vnEmailPh: "Gmail / Email for automatic key delivery",
           vnBtnQr: "Generate MB Bank QR — 100,000 VND",
-          vnBank: "Bank", vnAcc: "Account Number", vnHolder: "Account Holder", vnAmount: "Amount", vnMemo: "Transfer Memo",
-          vnWait: "Waiting for automatic payment confirmation…",
-          vnPaid: "Payment confirmed! Your lifetime license key:",
-          q1: "Does KeySort upload my photos to the cloud?", a1: "No. Scanning, duplicate hashing, previewing, and file moving all run 100% locally and offline on your device.",
-          q2: "Can KeySort permanently delete my original photos?", a2: "No. KeySort only moves files to folders you pick or sends duplicates to your system Trash, with full Undo/Redo.",
-          q3: "How many devices can one license key activate?", a3: "Up to 3 devices per lifetime license.",
-          q4: "How fast is Vietnam VietQR key delivery?", a4: "Instant — SePay + MB Bank auto-approves 24/7, displays the key on screen, and emails a backup copy to your Gmail.",
-          supSub: "Need help with installation, moving devices, key recovery, or bug reports? Reach out directly below:",
-          supCardTitle: "Direct Support — Nguyễn Đại Phúc",
-          supCardDesc: "Fast responses via Zalo, Facebook, or Email.",
+          vnBank: "Bank", vnAcc: "Account number", vnHolder: "Account holder", vnAmount: "Amount", vnMemo: "Transfer memo",
+          vnWait: "Waiting for transfer confirmation…",
+          vnPaid: "Payment received. Your license key:",
+          q1: "Does KeySort upload my photos anywhere?", a1: "No. Scanning, duplicate hashing, previews, and file moves all run 100% offline on your computer.",
+          q2: "Will it permanently delete original files?", a2: "No. KeySort moves files to your chosen folders or sends duplicates to system Trash, with Undo/Redo.",
+          q3: "How many devices can one key activate?", a3: "Up to 3 devices per lifetime license.",
+          q4: "How fast is Vietnam VietQR delivery?", a4: "Within seconds. SePay + MB Bank confirms 24/7, displays your key on screen, and sends a copy to your email.",
+          supSub: "For install help, device transfers, key recovery, or bug reports, reach out directly below.",
+          supCardTitle: "Nguyễn Đại Phúc",
+          supCardDesc: "Direct support via Zalo, Facebook, or Email.",
         },
       };
 
       function setLang(lang) {
         currentLang = lang;
-        document.getElementById("langVi").classList.toggle("active", lang === "vi");
-        document.getElementById("langEn").classList.toggle("active", lang === "en");
+        const isVi = lang === "vi";
+        const btnVi = document.getElementById("langVi");
+        const btnEn = document.getElementById("langEn");
+        btnVi.classList.toggle("active", isVi);
+        btnVi.setAttribute("aria-pressed", String(isVi));
+        btnEn.classList.toggle("active", !isVi);
+        btnEn.setAttribute("aria-pressed", String(!isVi));
         document.documentElement.lang = lang;
         const d = I18N[lang];
         document.querySelectorAll("[data-i18n]").forEach((el) => {
@@ -847,21 +1052,23 @@
       document.querySelectorAll("[data-copy]").forEach((btn) => {
         btn.addEventListener("click", () => {
           navigator.clipboard?.writeText(btn.dataset.copy);
-          const old = btn.textContent; btn.textContent = "Đã copy";
+          const old = btn.textContent; btn.textContent = currentLang === "en" ? "Copied" : "Đã copy";
           setTimeout(() => (btn.textContent = old), 1400);
         });
       });
       document.getElementById("btnCopyCode").addEventListener("click", (e) => {
         if (!currentCode) return;
         navigator.clipboard?.writeText(currentCode);
-        e.target.textContent = "Đã copy"; setTimeout(() => (e.target.textContent = "Copy"), 1400);
+        e.target.textContent = currentLang === "en" ? "Copied" : "Đã copy";
+        setTimeout(() => (e.target.textContent = "Copy"), 1400);
       });
       document.getElementById("btnCopyKey").addEventListener("click", (e) => {
         navigator.clipboard?.writeText(document.getElementById("issuedKeyText").textContent);
-        e.target.textContent = "Đã copy key!"; setTimeout(() => (e.target.textContent = "Copy License Key"), 1800);
+        e.target.textContent = currentLang === "en" ? "Key copied" : "Đã copy key";
+        setTimeout(() => (e.target.textContent = "Copy License Key"), 1800);
       });
 
-      // VietQR Order & Poll
+      // VietQR order & polling
       function pollOrder(code) {
         if (pollTimer) clearInterval(pollTimer);
         const statusEl = document.getElementById("orderStatus");
@@ -872,7 +1079,7 @@
             const data = await res.json();
             if (data.status === "paid" && data.license_key) {
               clearInterval(pollTimer);
-              statusEl.textContent = "✓ Đã nhận 100.000đ — Key đã cấp & gửi về Email!";
+              statusEl.textContent = currentLang === "en" ? "Payment received — key issued & emailed" : "Đã nhận 100.000đ — Key đã cấp & gửi về Email";
               statusEl.classList.add("paid");
               document.getElementById("issuedKeyText").textContent = data.license_key;
               document.getElementById("issuedKeyBox").style.display = "block";
@@ -886,6 +1093,7 @@
         const qrImg = document.getElementById("qrImg");
         const msgEl = document.getElementById("vnMsg");
         const statusEl = document.getElementById("orderStatus");
+        const btn = document.getElementById("btnCreateQr");
         document.getElementById("issuedKeyBox").style.display = "none";
         statusEl.classList.remove("paid");
         msgEl.style.display = "none";
@@ -894,13 +1102,15 @@
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
           qrPanel.style.display = "none";
           qrImg.style.display = "none";
-          msgEl.textContent = "Vui lòng nhập đúng địa chỉ Gmail / Email để hệ thống gửi mã key tự động.";
+          msgEl.textContent = currentLang === "en"
+            ? "Please enter a valid email address for automatic key delivery."
+            : "Vui lòng nhập đúng địa chỉ Gmail / Email để hệ thống gửi mã key tự động.";
           msgEl.style.display = "block";
           return;
         }
         try {
-          const btn = document.getElementById("btnCreateQr");
-          btn.disabled = true; btn.textContent = "Đang tạo mã QR MB Bank…";
+          btn.disabled = true;
+          btn.textContent = currentLang === "en" ? "Generating QR…" : "Đang tạo mã QR MB Bank…";
           const res = await fetch(`${WORKER_URL}/vn-order`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -912,21 +1122,25 @@
           qrImg.src = data.qr_url;
           qrImg.style.display = "inline-block";
           document.getElementById("orderCodeText").textContent = data.code;
-          statusEl.textContent = "Đang chờ hệ thống tự duyệt giao dịch (kiểm tra mỗi 3 giây)…";
+          statusEl.textContent = I18N[currentLang].vnWait;
           qrPanel.style.display = "block";
-          btn.disabled = false; btn.textContent = "Tạo mã QR mới (100.000đ)";
+          btn.disabled = false;
+          btn.textContent = currentLang === "en" ? "Generate new QR (100,000 VND)" : "Tạo mã QR mới (100.000đ)";
           pollOrder(data.code);
         } catch {
-          const btn = document.getElementById("btnCreateQr");
-          btn.disabled = false; btn.textContent = "Tạo mã QR MB Bank — 100.000đ";
+          btn.disabled = false;
+          btn.textContent = I18N[currentLang].vnBtnQr;
           qrPanel.style.display = "none";
-          msgEl.textContent = "Không tạo được đơn hàng tự động — vui lòng thử lại.";
+          msgEl.textContent = currentLang === "en"
+            ? "Could not create the order automatically. Please try again."
+            : "Không tạo được đơn hàng tự động — vui lòng thử lại.";
           msgEl.style.display = "block";
         }
       });
 
-      // Init
+      // Init: respect hash first so desktop app Upgrade -> #countries works immediately
       renderCountries();
+      syncFromHash();
       fetch(`${WORKER_URL}/geo`).then((r) => r.json()).then((d) => {
         if (d?.country) {
           detectedCountry = d.country;
